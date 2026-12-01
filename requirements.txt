@@ -6,3 +6,4 @@ feedparser>=6.0
 requests>=2.31
 vaderSentiment>=3.3
 anthropic>=0.70   # opcjonalnie – komentarz AI po polsku
+deep-translator>=1.11   # tłumaczenie nagłówków na polski (bez klucza)

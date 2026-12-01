@@ -1,5 +1,5 @@
 // Service worker: aplikacja działa offline, a dane zawsze próbuje pobrać świeże.
-const CACHE = "wsd-v1";
+const CACHE = "wsd-v2";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

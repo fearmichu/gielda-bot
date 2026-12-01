@@ -101,13 +101,34 @@ def run(args) -> Path:
 
     if args.web:
         from report import session_narrative
+        from news import DEMO_TRANSLATIONS
+        from translate import translate_titles
         from webexport import build_payload, export
+
+        company_news = {}
+        if not args.no_news:
+            print("▶ Pobieram newsy dla poszczególnych spółek…")
+            if args.demo:
+                company_news = {t: [n for n in news if t in n.tickers] for t in C.STOCKS}
+            else:
+                from news import fetch_company_news
+                company_news = fetch_company_news(C.STOCKS, C.COMPANY_NEWS_PER_STOCK)
+            print(f"  {sum(map(len, company_news.values()))} nagłówków o spółkach")
+
+        translations = {}
+        if C.TRANSLATE_NEWS_TO and not args.no_translate:
+            titles = [n.title for n in news[:60]] + [n.title for v in company_news.values() for n in v]
+            print(f"▶ Tłumaczę {len(set(titles))} nagłówków ({C.TRANSLATE_NEWS_TO})…")
+            translations = DEMO_TRANSLATIONS if args.demo else translate_titles(titles, C.TRANSLATE_NEWS_TO, C.CLAUDE_MODEL)
+            print(f"  przetłumaczono {len(translations)}")
 
         payload = build_payload(
             hist=hist, idx_rows=idx_rows, macro_rows=macro_rows, sector_rows=sector_rows,
             stock_rows=stock_rows, signals=signals, news=news, nstats=nstats, fc=fc, futures=futures,
             session_state=state, narrative=session_narrative(idx_rows, sector_rows, stock_rows),
             ai_text=ai_text, demo=args.demo, session_day=day, next_day=nxt, markdown=md,
+            company_news=company_news, translations=translations, stocks_cfg=C.STOCKS,
+            default_watchlist=C.DEFAULT_WATCHLIST, lang=C.TRANSLATE_NEWS_TO,
         )
         print(f"✔ Dane dla aplikacji: {export(args.web, payload, hist)}")
 
@@ -145,6 +166,7 @@ def main():
     p.add_argument("--no-news", action="store_true", help="pomiń newsy")
     p.add_argument("--telegram", action="store_true", help="wyślij raport na Telegram")
     p.add_argument("--web", metavar="KATALOG", help="zapisz dane dla aplikacji mobilnej (np. docs)")
+    p.add_argument("--no-translate", action="store_true", help="nie tłumacz nagłówków")
     p.add_argument("--out", default=C.REPORTS_DIR, help="katalog na raporty")
     p.add_argument("--daily", metavar="GG:MM", help="działaj w pętli i generuj raport codziennie o tej godzinie")
     args = p.parse_args()

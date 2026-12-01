@@ -67,7 +67,7 @@ Albo po prostu zostaw włączone `python bot.py --daily 22:30`.
 
 W folderze `docs/` jest aplikacja mobilna (PWA). Instalujesz ją z Chrome i działa jak zwykła aplikacja: ma ikonę na ekranie głównym, otwiera się na pełnym ekranie i działa offline. Raporty generuje bot na GitHubie, a aplikacja je wyświetla.
 
-Ma 4 zakładki: **Dziś** (S&P 500 z wykresem, indeksy, sektory, wygrani i przegrani, makro), **Prognoza** (szansa na wzrost, z czego wynika, zakres, poziomy pivot, technika, skuteczność modelu, sygnały na spółkach, komentarz AI), **Newsy** (nastroje, filtry tematów, nagłówki) i **Historia** (które prognozy się sprawdziły, archiwum raportów).
+Ma 5 zakładek: **Dziś** (S&P 500 z wykresem, indeksy, sektory, wygrani i przegrani, makro), **Spółki** (wybierasz własną listę spośród ok. 100 spółek: kurs, wykres z 30 sesji, RSI, trend, sygnały i newsy o każdej spółce; lista zapamiętuje się na telefonie), **Prognoza** (szansa na wzrost, z czego wynika, zakres, poziomy pivot, technika, skuteczność modelu, sygnały na spółkach, komentarz AI), **Newsy** (nastroje, filtry tematów i „Moje spółki”, nagłówki przetłumaczone na polski z przełącznikiem PL/EN) i **Historia** (które prognozy się sprawdziły, archiwum raportów).
 
 ### Uruchomienie (raz, ok. 10 minut)
 
@@ -94,6 +94,10 @@ W folderze `android/` jest natywna aplikacja, którą GitHub sam kompiluje do pl
 APK buduje się od nowa po każdej zmianie w folderze `android/`, a kolejne wersje instalują się jako aktualizacja. Same raporty aktualizują się bez reinstalacji. Jeśli strona ma inny adres (np. własna domena), dodaj w *Settings → Secrets and variables → Actions → Variables* zmienną `APP_URL`.
 
 Klucz podpisu (`android/wallstreet.keystore`) leży w repozytorium, żeby aktualizacje działały bez dodatkowej konfiguracji. Do prywatnego użytku to wystarczy. Gdybyś chciał publikować aplikację w Google Play, wygeneruj własny klucz i trzymaj go w sekretach.
+
+### Tłumaczenie newsów
+
+Nagłówki są tłumaczone na polski automatycznie. Jeśli ustawisz `ANTHROPIC_API_KEY`, tłumaczy Claude, który lepiej radzi sobie z żargonem giełdowym. Bez klucza tłumaczy darmowy Google Translate. Język zmienisz w `config.py` (`TRANSLATE_NEWS_TO`, np. `"de"`; pusty tekst wyłącza tłumaczenie). W aplikacji przełącznik PL/EN pokazuje oryginał.
 
 ## Dostosowanie
 

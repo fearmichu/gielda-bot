@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import calendar
+import urllib.parse
 import datetime as dt
 import re
 from collections import Counter
@@ -62,7 +63,7 @@ def _norm(title: str) -> str:
     return re.sub(r"[^a-z0-9]", "", title.lower())[:70]
 
 
-def fetch_news(feeds: dict[str, str], max_age_hours: int, stocks: dict) -> list[NewsItem]:
+def fetch_news(feeds: dict[str, str], max_age_hours: int, stocks: dict, quiet: bool = False) -> list[NewsItem]:
     import feedparser
 
     now = dt.datetime.now(dt.timezone.utc)
@@ -74,7 +75,8 @@ def fetch_news(feeds: dict[str, str], max_age_hours: int, stocks: dict) -> list[
             resp.raise_for_status()
             parsed = feedparser.parse(resp.content)
         except Exception as e:  # jeden padnięty kanał nie psuje raportu
-            print(f"  [news] pominięto {source}: {e.__class__.__name__}")
+            if not quiet:
+                print(f"  [news] pominięto {source}: {e.__class__.__name__}")
             continue
         for e in parsed.entries:
             title = (e.get("title") or "").strip()
@@ -112,6 +114,28 @@ def enrich(items: list[NewsItem], stocks: dict) -> list[NewsItem]:
     return items
 
 
+def fetch_company_news(stocks: dict, per_company: int = 4, max_age_hours: int = 48,
+                       workers: int = 8) -> dict[str, list[NewsItem]]:
+    """Najświeższe newsy osobno dla każdej spółki (Google News, wyszukiwanie po nazwie)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        ticker, (name, aliases) = item
+        q = urllib.parse.quote(f'"{aliases[0]}" stock when:2d')
+        url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+        try:
+            found = fetch_news({"Google News": url}, max_age_hours, {ticker: (name, aliases)}, quiet=True)
+        except Exception:
+            found = []
+        for n in found:
+            if ticker not in n.tickers:
+                n.tickers.append(ticker)
+        return ticker, found[:per_company]
+
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        return dict(ex.map(one, stocks.items()))
+
+
 def news_stats(items: list[NewsItem]) -> dict:
     if not items:
         return {"count": 0, "avg_sentiment": 0.0, "themes": [], "positive": 0, "negative": 0, "companies": []}
@@ -136,6 +160,18 @@ def top_headlines(items: list[NewsItem], n: int = 12) -> list[NewsItem]:
         return abs(i.sentiment) + 0.35 * len(i.themes) + 0.3 * bool(i.tickers) - 0.015 * age_h
 
     return sorted(items, key=score, reverse=True)[:n]
+
+
+DEMO_TRANSLATIONS = {
+    "Stocks rally as Nvidia earnings beat expectations, lifting chip sector": "Akcje rosną po lepszych od oczekiwań wynikach Nvidii, sektor chipów w górę",
+    "Treasury yields climb after hotter-than-expected inflation data": "Rentowności obligacji rosną po wyższej od oczekiwań inflacji",
+    "Fed's Powell signals patience on rate cuts amid sticky inflation": "Powell z Fed sygnalizuje cierpliwość w sprawie obniżek stóp przy uporczywej inflacji",
+    "Tesla shares slump after delivery miss and analyst downgrade": "Akcje Tesli tracą po słabszych dostawach i obniżce rekomendacji",
+    "Oil prices tumble as OPEC output rises": "Ceny ropy spadają, bo OPEC zwiększa wydobycie",
+    "Apple unveils new AI features, stock gains": "Apple prezentuje nowe funkcje AI, kurs rośnie",
+    "Jobless claims fall to lowest level in months, labor market resilient": "Wnioski o zasiłek najniżej od miesięcy, rynek pracy odporny",
+    "China tariffs fears weigh on industrial stocks": "Obawy o cła na Chiny ciążą spółkom przemysłowym",
+}
 
 
 def demo_news(stocks: dict) -> list[NewsItem]:

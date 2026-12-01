@@ -5,9 +5,22 @@ const $ = (s, el = document) => el.querySelector(s);
 const DNI = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia",
   "września", "października", "listopada", "grudnia"];
-const TABS = ["dzis", "prognoza", "newsy", "historia"];
+const TABS = ["dzis", "spolki", "prognoza", "newsy", "historia"];
 
-const state = { latest: null, report: null, index: [], tab: "dzis", newsFilter: "all", error: null };
+const state = { latest: null, report: null, index: [], tab: "dzis", newsFilter: "all", error: null, picker: false };
+
+// ------------------------------------------------------------ ustawienia użytkownika (zapamiętane na telefonie)
+const PREFS_KEY = "wsd.prefs";
+const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; } })();
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* brak pamięci – trudno */ } };
+prefs.lang = prefs.lang || "pl";
+
+function watchList(r) {
+  const avail = new Set((r?.stocks || []).map((s) => s.ticker));
+  return (prefs.watch ?? r?.default_watchlist ?? []).filter((t) => avail.has(t));
+}
+const hasTr = (r) => (r?.news || []).some((n) => n.title_tr) || (r?.stocks || []).some((s) => s.news.some((n) => n.title_tr));
+const newsTitle = (n) => (prefs.lang !== "en" && n.title_tr ? n.title_tr : n.title);
 
 // ------------------------------------------------------------ formatowanie
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -68,7 +81,7 @@ function md(text) {
 }
 
 // ------------------------------------------------------------ wykresy
-function sparkline(points) {
+function sparkline(points, gid = "sg", unit = "pkt") {
   if (!points?.length) return "";
   const W = 300, H = 84, vals = points.map((p) => p.c);
   const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
@@ -78,13 +91,13 @@ function sparkline(points) {
   const color = up ? "var(--up)" : "var(--down)";
   const lx = x(vals.length - 1), ly = y(vals.at(-1));
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="S&P 500 – ostatnie ${vals.length} sesji">
-    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
     <line x1="0" x2="${W}" y1="${y(vals[0]).toFixed(1)}" y2="${y(vals[0]).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
-    <path d="${d}L${W},${H}L0,${H}Z" fill="url(#sg)"/>
+    <path d="${d}L${W},${H}L0,${H}Z" fill="url(#${gid})"/>
     <path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
     <circle cx="${lx}" cy="${ly}" r="3.5" fill="${color}"/>
   </svg>
-  <div class="spark-axis"><span>${shortDay(points[0].d)}</span><span>${fmt(lo, 0)} – ${fmt(hi, 0)} pkt</span><span>${shortDay(points.at(-1).d)}</span></div>`;
+  <div class="spark-axis"><span>${shortDay(points[0].d)}</span><span>${fmt(lo, 0)} – ${fmt(hi, 0)} ${unit}</span><span>${shortDay(points.at(-1).d)}</span></div>`;
 }
 
 function gauge(p, dir) {
@@ -131,6 +144,13 @@ function viewToday(r) {
     ${sparkline(r.spx_chart)}
     <p class="narr">${esc(r.narrative)}</p>
   </section>
+  ${(() => {
+    const by = Object.fromEntries((r.stocks || []).map((s) => [s.ticker, s]));
+    const sel = watchList(r).map((t) => by[t]);
+    if (!sel.length) return "";
+    return `<section class="card"><h2 class="sec-title"><span>Moje spółki</span><a href="#spolki" class="small" style="color:var(--accent)">wszystkie →</a></h2>
+      <div class="rows">${sel.map((x) => `<a class="mini-row" href="#spolki"><span class="name">${esc(x.name)} <span class="tick">${esc(x.ticker)}</span></span><span class="val num">${fmt(x.close)}</span>${pill(x.chg)}</a>`).join("")}</div></section>`;
+  })()}
   <section class="card"><h2 class="sec-title"><span>Indeksy</span><span>dzień</span></h2>${rowsList(others)}</section>
   <section class="card"><h2 class="sec-title"><span>Sektory S&P 500</span><span>dzień</span></h2>
     ${divBars(r.sectors.map((s) => ({ label: s.name, v: s.chg })), scale)}</section>
@@ -194,13 +214,75 @@ function viewForecast(r) {
   <p class="note">Informacja edukacyjna, nie rekomendacja inwestycyjna.</p>`;
 }
 
+function newsList(items, empty = "Brak nagłówków.") {
+  return `<div class="news">${items.map((n) => `
+      <a href="${esc(n.link)}" target="_blank" rel="noopener"><span class="dot ${cls(n.sentiment, 0.2)}"></span>
+        <span><span class="t">${esc(newsTitle(n))}</span>
+        <div class="m">${esc(n.source)} · ${timeAgo(n.published)}${n.tickers.map((t) => `<span class="tick">${esc(t)}</span>`).join("")}</div></span></a>`).join("") || `<p class="muted">${esc(empty)}</p>`}</div>`;
+}
+
+const langSwitch = (r) => hasTr(r) ? `<div class="seg" role="group" aria-label="Język nagłówków">
+  <button data-lang="pl" aria-pressed="${prefs.lang !== "en"}">PL</button><button data-lang="en" aria-pressed="${prefs.lang === "en"}">EN</button></div>` : "";
+
+function viewStocks(r) {
+  if (!r.stocks?.length) return `<section class="card empty"><h2>Brak danych o spółkach</h2><p class="muted">Ten raport powstał przed dodaniem wyboru spółek. Dane pojawią się po następnym raporcie.</p></section>`;
+  if (state.picker) return viewPicker(r);
+  const by = Object.fromEntries(r.stocks.map((s) => [s.ticker, s]));
+  const sel = watchList(r).map((t) => by[t]);
+  const head = `<section class="card"><div class="head-row"><div><h2>Moje spółki</h2>
+      <p class="small muted">${sel.length ? `${sel.length} z ${r.stocks.length} dostępnych` : "Nie wybrałeś jeszcze żadnej spółki."}</p></div>
+      <div style="display:flex;gap:8px;align-items:center">${langSwitch(r)}<button class="btn primary" data-picker="open">Wybierz spółki</button></div></div></section>`;
+  return head + sel.map((s) => `
+  <section class="card stock">
+    <div class="stock-head">
+      <div><div class="sname">${esc(s.name)} <span class="tick">${esc(s.ticker)}</span></div><div class="big2">${fmt(s.close)}</div></div>
+      <div style="text-align:right">${pill(s.chg)}<div class="small muted" style="margin-top:4px">tydzień ${pct(s.w)}</div></div>
+    </div>
+    ${sparkline(s.spark, "g" + s.ticker.replace(/[^A-Za-z0-9]/g, ""), "USD")}
+    <div class="kv kv4">
+      <div><span>Miesiąc</span><b class="${cls(s.m)}">${pct(s.m, 1)}</b></div>
+      <div><span>Od początku roku</span><b class="${cls(s.ytd)}">${pct(s.ytd, 1)}</b></div>
+      <div><span>RSI (14)</span><b>${fmt(s.rsi, 0)}</b></div>
+      <div><span>Trend</span><b style="font-family:var(--f-body)">${esc(s.trend || "–")}</b></div>
+    </div>
+    ${s.signals?.length ? `<div class="chips">${s.signals.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
+    ${s.news.length ? newsList(s.news) : `<div class="news"><p class="small muted">Brak świeżych newsów o tej spółce.</p></div>`}
+  </section>`).join("");
+}
+
+function viewPicker(r) {
+  const chosen = new Set(watchList(r));
+  const all = [...r.stocks].sort((a, b) => (chosen.has(b.ticker) - chosen.has(a.ticker)) || a.name.localeCompare(b.name, "pl"));
+  return `<section class="card">
+    <div class="head-row"><h2>Wybierz spółki</h2><button class="btn primary" data-picker="close">Gotowe</button></div>
+    <label for="stock-search" class="small muted" style="display:block;margin-top:10px">Szukaj po nazwie lub tickerze</label>
+    <input id="stock-search" class="search" type="search" placeholder="np. Apple albo NVDA" autocomplete="off">
+    <p class="small muted" id="pick-count">Wybrano: ${chosen.size}</p>
+    <div class="pick-list">${all.map((s) => `
+      <label class="pick" data-q="${esc((s.name + " " + s.ticker).toLowerCase())}">
+        <input type="checkbox" value="${esc(s.ticker)}" ${chosen.has(s.ticker) ? "checked" : ""}>
+        <span class="name">${esc(s.name)}<small>${esc(s.ticker)}</small></span>${pill(s.chg)}
+      </label>`).join("")}</div>
+    <p class="small muted" style="margin-top:12px">Brakuje spółki? Dopisz ją w pliku <code>config.py</code> w repozytorium – pojawi się po następnym raporcie.</p>
+  </section>`;
+}
+
 function viewNews(r) {
   const s = r.news_stats || {};
   if (!s.count) return `<section class="card empty"><h2>Brak newsów</h2><p class="muted">Bot nie pobrał nagłówków przy tym raporcie.</p></section>`;
   const mood = s.avg_sentiment;
   const word = mood > 0.05 ? "pozytywne" : mood < -0.05 ? "negatywne" : "neutralne";
   const f = state.newsFilter;
-  const items = r.news.filter((n) => f === "all" || (f === "pos" ? n.sentiment > 0.2 : f === "neg" ? n.sentiment < -0.2 : n.themes.includes(f)));
+  const mine = new Set(watchList(r));
+  let items;
+  if (f === "mine") {
+    const seen = new Set();
+    items = [...r.news.filter((n) => n.tickers.some((t) => mine.has(t))), ...(r.stocks || []).filter((s) => mine.has(s.ticker)).flatMap((s) => s.news)]
+      .filter((n) => !seen.has(n.title) && seen.add(n.title))
+      .sort((a, b) => new Date(b.published) - new Date(a.published));
+  } else {
+    items = r.news.filter((n) => f === "all" || (f === "pos" ? n.sentiment > 0.2 : f === "neg" ? n.sentiment < -0.2 : n.themes.includes(f)));
+  }
   const btn = (k, l) => `<button class="chip" data-filter="${esc(k)}" aria-pressed="${f === k}">${esc(l)}</button>`;
   return `
   <section class="card"><h2 class="sec-title"><span>Nastroje w newsach</span><span>${s.count} nagłówków</span></h2>
@@ -211,11 +293,9 @@ function viewNews(r) {
     ${s.companies?.length ? `<div class="chips">${s.companies.map(([t, n]) => `<span class="chip"><b>${esc(t)}</b> ${n}×</span>`).join("")}</div>` : ""}
   </section>
   <section class="card">
-    <div class="chips" style="margin:0 0 12px">${btn("all", "Wszystkie")}${btn("pos", "Pozytywne")}${btn("neg", "Negatywne")}${(s.themes || []).map(([t]) => btn(t, t)).join("")}</div>
-    <div class="news">${items.map((n) => `
-      <a href="${esc(n.link)}" target="_blank" rel="noopener"><span class="dot ${cls(n.sentiment, 0.2)}"></span>
-        <span><span class="t">${esc(n.title)}</span>
-        <div class="m">${esc(n.source)} · ${timeAgo(n.published)}${n.tickers.map((t) => `<span class="tick">${esc(t)}</span>`).join("")}</div></span></a>`).join("") || `<p class="muted">Brak nagłówków dla tego filtra.</p>`}</div>
+    <div class="list-tools"><span class="small muted">${hasTr(r) ? (prefs.lang === "en" ? "Oryginalne nagłówki" : "Nagłówki przetłumaczone automatycznie") : ""}</span>${langSwitch(r)}</div>
+    <div class="chips" style="margin:0 0 12px">${btn("all", "Wszystkie")}${r.stocks?.length ? btn("mine", "Moje spółki") : ""}${btn("pos", "Pozytywne")}${btn("neg", "Negatywne")}${(s.themes || []).map(([t]) => btn(t, t)).join("")}</div>
+    ${newsList(items, "Brak nagłówków dla tego filtra.")}
   </section>`;
 }
 
@@ -270,7 +350,7 @@ function render() {
   banner.hidden = !notes.length;
   banner.className = "banner" + (r.demo ? " demo" : "");
   banner.innerHTML = notes.length ? `<span>${esc(notes.join(" "))}</span>${archived ? `<button class="btn" id="back-latest">Wróć do najnowszego</button>` : ""}` : "";
-  const v = { dzis: viewToday, prognoza: viewForecast, newsy: viewNews, historia: viewHistory }[state.tab];
+  const v = { dzis: viewToday, spolki: viewStocks, prognoza: viewForecast, newsy: viewNews, historia: viewHistory }[state.tab];
   $("#view").innerHTML = v(r);
 }
 
@@ -313,11 +393,16 @@ async function openReport(date) {
 function route() {
   const h = location.hash.slice(1);
   state.tab = TABS.includes(h) ? h : "dzis";
+  state.picker = false;
   render();
   window.scrollTo(0, 0);
 }
 
 document.addEventListener("click", (e) => {
+  const lg = e.target.closest("[data-lang]");
+  if (lg) { prefs.lang = lg.dataset.lang; savePrefs(); render(); return; }
+  const pk = e.target.closest("[data-picker]");
+  if (pk) { state.picker = pk.dataset.picker === "open"; render(); window.scrollTo(0, 0); return; }
   const f = e.target.closest("[data-filter]");
   if (f) { state.newsFilter = f.dataset.filter; render(); return; }
   const d = e.target.closest("[data-date]");
@@ -325,6 +410,20 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#back-latest")) { state.report = state.latest; render(); }
 });
 $("#refresh").addEventListener("click", load);
+document.addEventListener("change", (e) => {
+  const box = e.target.closest(".pick input");
+  if (!box) return;
+  const cur = watchList(state.report).filter((t) => t !== box.value);
+  if (box.checked) cur.push(box.value);
+  prefs.watch = cur;
+  savePrefs();
+  $("#pick-count").textContent = `Wybrano: ${cur.length}`;
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "stock-search") return;
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".pick").forEach((el) => { el.hidden = q && !el.dataset.q.includes(q); });
+});
 window.addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.latest) load(); });
 
