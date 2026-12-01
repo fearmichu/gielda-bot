@@ -2,4 +2,3 @@ __pycache__/
 .venv/
 raporty/
 *.apk
-docs/trening/seed.json

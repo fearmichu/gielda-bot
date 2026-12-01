@@ -1,0 +1,740 @@
+{
+ "version": 1,
+ "exercises": [
+  {
+   "id": "hipthrust",
+   "name": "Hip thrust",
+   "part": "Pośladki"
+  },
+  {
+   "id": "czworki",
+   "name": "Czwórki",
+   "part": "Uda"
+  },
+  {
+   "id": "dwojki",
+   "name": "Dwójki",
+   "part": "Uda"
+  },
+  {
+   "id": "bulgary",
+   "name": "Bułgary (przysiad bułgarski)",
+   "part": "Pośladki"
+  },
+  {
+   "id": "przysiad",
+   "name": "Przysiad na maszynie",
+   "part": "Uda"
+  },
+  {
+   "id": "lydki",
+   "name": "Łydki",
+   "part": "Łydki"
+  },
+  {
+   "id": "odwodziciele",
+   "name": "Odwodziciele",
+   "part": "Pośladki"
+  },
+  {
+   "id": "przywodziciele",
+   "name": "Przywodziciele (motylki do siebie)",
+   "part": "Uda"
+  },
+  {
+   "id": "rdl",
+   "name": "Martwy ciąg (RDL)",
+   "part": "Uda"
+  },
+  {
+   "id": "klatka",
+   "name": "Klatka – odciągnięcia (ręce na bocznych uchwytach)",
+   "part": "Klatka"
+  },
+  {
+   "id": "podciaganie",
+   "name": "Podciąganie na maszynie",
+   "part": "Plecy"
+  },
+  {
+   "id": "guma",
+   "name": "Przyciąganie rąk z góry z gumą",
+   "part": "Plecy"
+  },
+  {
+   "id": "przerzucanie",
+   "name": "Przerzucanie ciężaru między strony",
+   "part": "Brzuch"
+  },
+  {
+   "id": "brzuszki",
+   "name": "Brzuszki na maszynie",
+   "part": "Brzuch"
+  },
+  {
+   "id": "biceps",
+   "name": "Biceps – hantelki",
+   "part": "Ręce"
+  },
+  {
+   "id": "skrzydelka",
+   "name": "Skrzydełka – hantelki",
+   "part": "Barki"
+  },
+  {
+   "id": "hantelki",
+   "name": "Hantelki – ćwiczenia naprzemiennie",
+   "part": "Ręce"
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-11-22",
+   "title": "Nogi i pośladki",
+   "place": "Green Point siłownia",
+   "status": "done",
+   "items": [
+    {
+     "ex": "hipthrust",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      }
+     ],
+     "note": "Ciężar mocno odczuwalny, szczególnie w ostatnich 3 powtórzeniach każdej serii."
+    },
+    {
+     "ex": "czworki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 25
+      },
+      {
+       "reps": 10,
+       "kg": 25
+      },
+      {
+       "reps": 10,
+       "kg": 25
+      }
+     ],
+     "note": "Ciężar robiony bez większego wysiłku."
+    },
+    {
+     "ex": "dwojki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 25
+      },
+      {
+       "reps": 10,
+       "kg": 25
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      }
+     ],
+     "note": "25 kg w dwóch seriach, 30 kg w ostatniej. Przetestować większy ciężar. Ostatnie dwa powtórzenia w serii muszą być na pograniczu upadku mięśniowego."
+    },
+    {
+     "ex": "przywodziciele",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 25,
+       "warm": true
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      }
+     ],
+     "note": "Seria rozgrzewkowa 25 kg + 3 serie właściwe z ciężarem 30 kg."
+    },
+    {
+     "ex": "przysiad",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      },
+      {
+       "reps": 10,
+       "kg": 30
+      }
+     ],
+     "note": "Ciężar wystarczający."
+    },
+    {
+     "ex": "bulgary",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 2
+      },
+      {
+       "reps": 10,
+       "kg": 2
+      }
+     ],
+     "note": "Ćwiczenie testowe, robione pierwszy raz. Nauka techniki i próba utrzymania równowagi. 2 serie po około 10.",
+     "perHand": true
+    }
+   ],
+   "extras": [
+    "Sauna"
+   ],
+   "cardio": [
+    "Bieg – prędkość 10,3, bez nachylenia, 3 km",
+    "Marsz – prędkość 5,5–6,0, nachylenie 3, 1 km"
+   ],
+   "notes": "Odczucia dnia kolejnego: w dniu treningu bardzo odczuwalne mięśnie nóg (drganie mięśni) i ogólne zmęczenie. Dzień kolejny – czuć pośladki, lekki, umiarkowany ból oraz uda z przodu, głównie przy chodzeniu, napięcie mięśni."
+  },
+  {
+   "date": "2026-11-23",
+   "title": "Góra i brzuch",
+   "place": "",
+   "status": "done",
+   "items": [
+    {
+     "ex": "podciaganie",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      }
+     ],
+     "note": "Nie jest możliwy większy, jestem słabiak 😥",
+     "load": "34–48 (ciężar bez opisu)"
+    },
+    {
+     "ex": "klatka",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 14
+      },
+      {
+       "reps": 10,
+       "kg": 14
+      },
+      {
+       "reps": 6,
+       "kg": 20
+      },
+      {
+       "reps": 4,
+       "kg": 14
+      }
+     ],
+     "note": "W ostatniej serii zwiększono ciężar do 20 kg, ale tylko 6 powtórzeń. Na ostatnie 4 powtórzenia powrót do 14 kg."
+    },
+    {
+     "ex": "przerzucanie",
+     "sets": [
+      {
+       "reps": 30,
+       "kg": 2.5
+      },
+      {
+       "reps": 30,
+       "kg": 2.5
+      },
+      {
+       "reps": 30,
+       "kg": 2.5
+      }
+     ],
+     "note": "Ze skrętem tułowia i uniesionymi nogami."
+    },
+    {
+     "ex": "guma",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      }
+     ],
+     "note": "Oddalenie jeden kafelek od schodów.",
+     "load": "czerwona guma"
+    },
+    {
+     "ex": "brzuszki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 18
+      },
+      {
+       "reps": 10,
+       "kg": 18
+      },
+      {
+       "reps": 10,
+       "kg": 23
+      },
+      {
+       "reps": 10,
+       "kg": 23
+      }
+     ],
+     "note": "18 kg za mało, 23 kg właściwe. Ciężar 27 kg zepsuty."
+    },
+    {
+     "ex": "biceps",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      }
+     ],
+     "note": "",
+     "perHand": true
+    },
+    {
+     "ex": "skrzydelka",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      }
+     ],
+     "note": "",
+     "perHand": true
+    }
+   ],
+   "extras": [],
+   "cardio": [],
+   "notes": "Cardio brak."
+  },
+  {
+   "date": "2026-11-29",
+   "title": "Nogi i pośladki",
+   "place": "",
+   "status": "done",
+   "items": [
+    {
+     "ex": "czworki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 25
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      }
+     ],
+     "note": "Pierwsza seria 25 kg, druga i trzecia 32 kg."
+    },
+    {
+     "ex": "dwojki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 14
+      },
+      {
+       "reps": 10,
+       "kg": 14
+      },
+      {
+       "reps": 10,
+       "kg": 14
+      }
+     ],
+     "note": "Na maszynie, leżenie na brzuchu. Ciężar 14 kg mocno odczuwalny."
+    },
+    {
+     "ex": "bulgary",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 2
+      },
+      {
+       "reps": 10,
+       "kg": 2
+      },
+      {
+       "reps": 10,
+       "kg": 2
+      }
+     ],
+     "note": "Lepsza stabilizacja niż ostatnio. Lepiej też czułam pośladek. Od 8 powtórzenia w serii mocniej czuć. Myślę czy nie zwiększyć ciężaru hantli.",
+     "perHand": true
+    },
+    {
+     "ex": "lydki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 20,
+       "warm": true
+      },
+      {
+       "reps": 10,
+       "kg": 27
+      },
+      {
+       "reps": 10,
+       "kg": 27
+      }
+     ],
+     "note": "Pierwsza seria rozgrzewkowa 20 kg. Ciężar 27 kg odpowiedni."
+    },
+    {
+     "ex": "odwodziciele",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 32
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      }
+     ],
+     "note": "Mięśnie pośladka są już zmęczone, więc drżą od pierwszej serii."
+    },
+    {
+     "ex": "przywodziciele",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 32
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      },
+      {
+       "reps": 10,
+       "kg": 32
+      }
+     ],
+     "note": "Brak ciężaru 30 kg. Ciężar mocno odczuwalny."
+    },
+    {
+     "ex": "rdl",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      }
+     ],
+     "note": "Czuć tył ud.",
+     "load": "pusta sztanga"
+    }
+   ],
+   "extras": [],
+   "cardio": [],
+   "notes": "",
+   "info": "Liczba serii i powtórzeń nie była zapisana – przyjęto 3×10."
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Góra i brzuch",
+   "place": "",
+   "status": "done",
+   "items": [
+    {
+     "ex": "klatka",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 20
+      },
+      {
+       "reps": 10,
+       "kg": 20
+      },
+      {
+       "reps": 10,
+       "kg": 20
+      }
+     ],
+     "note": "Ostatnie trzy powtórzenia w serii dość trudne."
+    },
+    {
+     "ex": "przerzucanie",
+     "sets": [
+      {
+       "reps": 30,
+       "kg": 6
+      },
+      {
+       "reps": 30,
+       "kg": 6
+      },
+      {
+       "reps": 30,
+       "kg": 6
+      }
+     ],
+     "note": "Hantel 6 kg."
+    },
+    {
+     "ex": "podciaganie",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      }
+     ],
+     "note": "Ostatnia seria najsłabiej – ostatnie powtórzenia bardzo ciężko.",
+     "load": "ten sam ciężar co zawsze"
+    },
+    {
+     "ex": "guma",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      },
+      {
+       "reps": 10,
+       "kg": null
+      }
+     ],
+     "note": "Tak samo jak ostatnio.",
+     "load": "czerwona guma"
+    },
+    {
+     "ex": "brzuszki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 23
+      },
+      {
+       "reps": 10,
+       "kg": 27
+      },
+      {
+       "reps": 10,
+       "kg": 27
+      }
+     ],
+     "note": "Pierwsza seria 23 kg, od drugiej 27 kg. Znacznie ciężej z 27 kg, ale 23 kg nie jest wystarczający; 27 kg technicznie słabo."
+    },
+    {
+     "ex": "hantelki",
+     "sets": [
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      },
+      {
+       "reps": 10,
+       "kg": 3
+      }
+     ],
+     "note": "",
+     "perHand": true
+    }
+   ],
+   "extras": [],
+   "cardio": [
+    "Marsz – nachylenie 4,5, prędkość 5,7, 10 min (1 km)",
+    "Bieg – 2 km, prędkość 10,5, bez nachylenia",
+    "Marsz – nachylenie 4,5, prędkość 6,0 przez 0,5 km, potem nachylenie 5,5 na ostatnie 0,5 km"
+   ],
+   "notes": "",
+   "info": "Liczba serii i powtórzeń nie była zapisana – przyjęto 3×10 (przerzucanie 3×30)."
+  }
+ ],
+ "templates": [
+  {
+   "id": "nogi",
+   "name": "Nogi i pośladki",
+   "weekday": 0,
+   "items": [
+    {
+     "ex": "hipthrust",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "czworki",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "dwojki",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "bulgary",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "przysiad",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "lydki",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "odwodziciele",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "przywodziciele",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "rdl",
+     "sets": 3,
+     "reps": 10
+    }
+   ],
+   "cardio": [
+    "Bieg – prędkość 10,3, bez nachylenia, 3 km",
+    "Marsz – prędkość 5,5–6,0, nachylenie 3, 1 km"
+   ]
+  },
+  {
+   "id": "gora",
+   "name": "Góra i brzuch",
+   "weekday": 1,
+   "items": [
+    {
+     "ex": "klatka",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "podciaganie",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "guma",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "przerzucanie",
+     "sets": 3,
+     "reps": 30
+    },
+    {
+     "ex": "brzuszki",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "biceps",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "skrzydelka",
+     "sets": 3,
+     "reps": 10
+    }
+   ],
+   "cardio": [
+    "Marsz – nachylenie 4,5, prędkość 5,7, 1 km",
+    "Bieg – 2 km, prędkość 10,5, bez nachylenia",
+    "Marsz – nachylenie 4,5→5,5, prędkość 6,0, 1 km"
+   ]
+  }
+ ]
+}
