@@ -342,7 +342,7 @@ function addExerciseForm() {
 function reelForm(owner) {
   return `<form class="reel-form" data-reel-form="${esc(owner)}">
     <input class="inp" name="url" type="url" inputmode="url" placeholder="Wklej link do rolki (instagram.com/reel/…)" aria-label="Link do rolki">
-    <button class="btn">Dodaj</button></form>`;
+    <button type="button" class="btn" data-paste>Wklej</button><button class="btn primary">Dodaj</button></form>`;
 }
 
 function welcomeCard() {
@@ -430,6 +430,10 @@ function viewMore() {
       <span class="mini-btns"><select class="inp" data-tpl-wd="${i}" aria-label="Dzień tygodnia">${DNI.map((d, k) => `<option value="${k}" ${k === t.weekday ? "selected" : ""}>${d}</option>`).join("")}<option value="-1" ${t.weekday === -1 ? "selected" : ""}>bez planowania</option></select>
       <button class="btn tiny ghost" data-del-tpl="${i}">${ui.armed === "tpl" + i ? "Na pewno?" : "Usuń"}</button></span></div>
       <p class="muted small">${t.items.map((x) => esc(S.exercises[x.ex]?.name || x.ex)).join(", ")}</p></li>`).join("") || `<li class="muted">Brak szablonów. Otwórz trening i wybierz „Edytuj → Zapisz jako szablon”.</li>`}</ul></section>
+  <section class="card"><h3 class="first">Instalacja na telefonie</h3>
+    <p class="small"><b>Android:</b> zainstaluj plik <a href="https://github.com/fearmichu/gielda-bot/releases/download/apk/Trening.apk">Trening.apk</a> albo w Chrome wybierz ⋮ → „Zainstaluj aplikację”. Wtedy w Instagramie zadziała <b>Udostępnij → Trening</b>.</p>
+    <p class="small"><b>iPhone:</b> otwórz tę stronę w Safari, dotknij <b>Udostępnij</b> (kwadrat ze strzałką) → <b>Do ekranu początkowego</b>. Rolki dodajesz przez „Kopiuj link” w Instagramie i przycisk „Wklej” w aplikacji.</p>
+    <p class="muted tiny-txt">Dane w wersji z Safari, z Chrome i z APK są zapisywane osobno. Żeby je przenieść, użyj kopii zapasowej.</p></section>
   <section class="card"><h3 class="first">Kopia zapasowa</h3>
     <p class="small">Dane są zapisane tylko w tym telefonie. Rób co jakiś czas kopię, np. przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
     <div class="row-btns"><button class="btn" data-export>Zapisz kopię (plik)</button>
@@ -492,6 +496,12 @@ document.addEventListener("click", async (e) => {
   const d = S?.days[ui.sel];
   if (!t.matches("[data-del-day], [data-del-tpl], [data-photo-del]")) ui.armed = null;
 
+  if ("paste" in ds) {
+    const inp = t.closest("form").url;
+    try { const txt = await navigator.clipboard.readText(); inp.value = firstUrl(txt) || txt.trim(); }
+    catch { inp.focus(); inp.placeholder = "Przytrzymaj pole i wybierz „Wklej”"; }
+    return;
+  }
   if (ds.day) return selectDay(ds.day);
   if (ds.month) { const [y, m] = ui.month.split("-").map(Number); const dt = new Date(y, m - 1 + Number(ds.month), 1); ui.month = iso(dt).slice(0, 7); return render(); }
   if ("gotoToday" in ds) return selectDay(today());
@@ -609,8 +619,14 @@ async function exportBackup() {
   msg.textContent = "Przygotowuję plik…";
   const photos = {};
   for (const k of await DB.keys("photos")) { const rec = await DB.get("photos", k); if (rec) photos[k] = { date: rec.date, data: await blobToData(rec.blob) }; }
-  const blob = new Blob([JSON.stringify({ app: "dziennik-treningow", exported: new Date().toISOString(), state: S, photos })], { type: "application/json" });
+  const text = JSON.stringify({ app: "dziennik-treningow", exported: new Date().toISOString(), state: S, photos });
   const name = `trening-kopia-${today()}.json`;
+  if (window.AndroidBridge?.saveFile) { // aplikacja APK: systemowe okno „Zapisz jako”
+    window.AndroidBridge.saveFile(name, text);
+    msg.textContent = "Wybierz, gdzie zapisać plik kopii.";
+    return;
+  }
+  const blob = new Blob([text], { type: "application/json" });
   const file = new File([blob], name, { type: "application/json" });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); msg.textContent = "Kopia gotowa."; return; } catch { /* użytkownik anulował – spróbuj pobrać */ }

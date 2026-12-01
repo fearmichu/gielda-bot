@@ -2,30 +2,45 @@ package pl.wallstreetdzis.app;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.ProgressBar;
 import android.widget.FrameLayout;
-import android.view.Gravity;
+import android.widget.ProgressBar;
+import android.widget.Toast;
+
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /**
- * Aplikacja „Wall Street Dziś”: otwiera stronę z raportami (GitHub Pages) w WebView.
- * Strona ma własny service worker, więc ostatni raport jest dostępny także offline.
- * Linki do newsów otwierają się w przeglądarce.
+ * Wspólna „obudowa” dla aplikacji Wall Street Dziś i Trening: otwiera stronę aplikacji
+ * (GitHub Pages) w WebView. Strona ma własny service worker, więc działa także offline.
+ * Dodatkowo: wybór zdjęć/plików, zapis kopii zapasowej do pliku i odbiór linków
+ * udostępnionych z innych aplikacji (np. rolek z Instagrama).
  */
 public class MainActivity extends Activity {
+
+    private static final int REQ_FILE = 1;
+    private static final int REQ_SAVE = 2;
 
     private WebView web;
     private ProgressBar progress;
     private String appHost;
+    private ValueCallback<Uri[]> fileCallback;
+    private String pendingSave;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,9 +53,8 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setIndeterminate(true);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, 12, Gravity.TOP);
-        root.addView(progress, lp);
+        root.addView(progress, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 12, Gravity.TOP));
         setContentView(root);
 
         WebSettings s = web.getSettings();
@@ -49,6 +63,10 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " WallStreetDzisApp/" + BuildConfig.VERSION_NAME);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); // osadzone rolki Instagrama
+
+        web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -80,28 +98,130 @@ public class MainActivity extends Activity {
             }
         });
 
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                boolean image = false;
+                for (String t : params.getAcceptTypes()) {
+                    if (t != null && t.startsWith("image")) image = true;
+                }
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType(image ? "image/*" : "*/*");
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+                try {
+                    startActivityForResult(Intent.createChooser(i, image ? "Wybierz zdjęcia" : "Wybierz plik"), REQ_FILE);
+                    return true;
+                } catch (ActivityNotFoundException e) {
+                    fileCallback = null;
+                    return false;
+                }
+            }
+        });
+
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
         } else {
-            web.loadUrl(BuildConfig.APP_URL);
+            web.loadUrl(urlFor(getIntent()));
         }
+    }
+
+    /** Adres startowy; przy „Udostępnij” dokleja udostępniony tekst (np. link do rolki). */
+    private String urlFor(Intent intent) {
+        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) {
+            String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if (text != null && !text.isEmpty()) {
+                return BuildConfig.APP_URL + "?text=" + Uri.encode(text) + "#kalendarz";
+            }
+        }
+        return BuildConfig.APP_URL;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            web.loadUrl(urlFor(intent));
+        }
+    }
+
+    /** Most dla strony: zapis kopii zapasowej do pliku wybranego przez użytkownika. */
+    private class Bridge {
+        @JavascriptInterface
+        public void saveFile(final String name, final String content) {
+            runOnUiThread(() -> {
+                String current = web.getUrl();
+                if (current == null || appHost == null || !appHost.equalsIgnoreCase(Uri.parse(current).getHost())) {
+                    return; // tylko strona aplikacji może zapisywać pliki
+                }
+                pendingSave = content;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try {
+                    startActivityForResult(i, REQ_SAVE);
+                } catch (ActivityNotFoundException e) {
+                    pendingSave = null;
+                    Toast.makeText(MainActivity.this, "Brak aplikacji do zapisu plików", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null) {
+                ClipData clip = data.getClipData();
+                if (clip != null) {
+                    result = new Uri[clip.getItemCount()];
+                    for (int k = 0; k < clip.getItemCount(); k++) result[k] = clip.getItemAt(k).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
+            }
+            if (fileCallback != null) fileCallback.onReceiveValue(result);
+            fileCallback = null;
+            return;
+        }
+        if (requestCode == REQ_SAVE) {
+            String content = pendingSave;
+            pendingSave = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && content != null) {
+                try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                    out.write(content.getBytes(StandardCharsets.UTF_8));
+                    Toast.makeText(this, "Zapisano kopię", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(this, "Nie udało się zapisać pliku", Toast.LENGTH_LONG).show();
+                }
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     private void openExternal(Uri uri) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
         } catch (ActivityNotFoundException ignored) {
-            // brak przeglądarki – nic nie robimy
+            // brak aplikacji do otwarcia linku
         }
     }
 
     private void showOffline() {
         String html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'>"
-                + "<style>body{font-family:sans-serif;background:#0D1320;color:#E7EBF2;display:flex;"
+                + "<style>body{font-family:sans-serif;background:#121614;color:#ECEFEA;display:flex;"
                 + "align-items:center;justify-content:center;height:100vh;margin:0;text-align:center;padding:24px}"
                 + "a{display:inline-block;margin-top:16px;padding:10px 22px;border-radius:99px;background:#E2A84B;"
-                + "color:#0D1320;text-decoration:none;font-weight:bold}</style></head><body><div>"
-                + "<h2>Brak połączenia</h2><p>Nie udało się wczytać raportu. Sprawdź internet i spróbuj ponownie.</p>"
+                + "color:#121614;text-decoration:none;font-weight:bold}</style></head><body><div>"
+                + "<h2>Brak połączenia</h2><p>Nie udało się wczytać aplikacji. Sprawdź internet i spróbuj ponownie.</p>"
                 + "<a href='" + BuildConfig.APP_URL + "'>Spróbuj ponownie</a></div></body></html>";
         web.loadDataWithBaseURL(BuildConfig.APP_URL, html, "text/html", "utf-8", BuildConfig.APP_URL);
     }

@@ -45,19 +45,24 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --no-daemon -PappUrl="$APP_URL" -PversionCode=${{ github.run_number }}
 
-      - run: cp android/app/build/outputs/apk/release/app-release.apk WallStreetDzis.apk
+      - name: Zbierz pliki APK
+        run: |
+          cp android/app/build/outputs/apk/gielda/release/app-gielda-release.apk WallStreetDzis.apk
+          cp android/app/build/outputs/apk/trening/release/app-trening-release.apk Trening.apk
+          ls -la *.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: WallStreetDzis-apk
-          path: WallStreetDzis.apk
+          name: aplikacje-apk
+          path: "*.apk"
 
       - name: Opublikuj w Releases (stały link do pobrania)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view apk >/dev/null 2>&1 || gh release create apk \
-            --title "Aplikacja Android – Wall Street Dziś" \
-            --notes "Pobierz plik WallStreetDzis.apk na telefonie i zainstaluj. Nowe wersje instalują się jako aktualizacja."
-          gh release upload apk WallStreetDzis.apk --clobber
-          echo "Link: https://github.com/${{ github.repository }}/releases/download/apk/WallStreetDzis.apk"
+            --title "Aplikacje Android" \
+            --notes "WallStreetDzis.apk – raport giełdowy, Trening.apk – dziennik treningów. Pobierz na telefonie i zainstaluj; nowe wersje instalują się jako aktualizacja."
+          gh release upload apk WallStreetDzis.apk Trening.apk --clobber
+          echo "https://github.com/${{ github.repository }}/releases/download/apk/WallStreetDzis.apk"
+          echo "https://github.com/${{ github.repository }}/releases/download/apk/Trening.apk"

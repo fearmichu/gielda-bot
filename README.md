@@ -101,7 +101,10 @@ Nagłówki są tłumaczone na polski automatycznie. Jeśli ustawisz `ANTHROPIC_A
 
 ## Dziennik treningów (osobna aplikacja)
 
-Adres: `https://fearmichu.github.io/gielda-bot/trening/`. Otwórz w Chrome na Androidzie i wybierz ⋮ → **Zainstaluj aplikację**.
+Adres: `https://fearmichu.github.io/gielda-bot/trening/`.
+
+- **Android:** plik APK `https://github.com/fearmichu/gielda-bot/releases/download/apk/Trening.apk` albo w Chrome ⋮ → **Zainstaluj aplikację**.
+- **iPhone:** otwórz adres w Safari → **Udostępnij** → **Do ekranu początkowego**. Plik do zainstalowania na iOS wymaga płatnego konta Apple Developer, dlatego na iPhonie aplikacja działa z ekranu początkowego, co daje pełny ekran i działa offline.
 
 - Kalendarz miesiąca: wykonane i zaplanowane treningi. Dotknięcie dnia pokazuje trening.
 - Każdy dzień ma ćwiczenia z seriami, powtórzeniami i ciężarem, cardio, notatki i odczucia, zdjęcia oraz rolki z Instagrama.

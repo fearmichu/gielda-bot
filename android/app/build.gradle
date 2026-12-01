@@ -16,7 +16,21 @@ android {
         targetSdk 34
         versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
         versionName "1.${versionCode}"
-        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+
+    // Dwie aplikacje z jednego kodu: giełda i dziennik treningów
+    flavorDimensions 'app'
+    productFlavors {
+        gielda {
+            dimension 'app'
+            applicationId 'pl.wallstreetdzis.app'
+            buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+        }
+        trening {
+            dimension 'app'
+            applicationId 'pl.dzienniktreningow.app'
+            buildConfigField 'String', 'APP_URL', "\"${appUrl}trening/\""
+        }
     }
 
     buildFeatures { buildConfig true }
