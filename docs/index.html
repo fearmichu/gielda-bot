@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wall Street Dziś</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Codzienne podsumowanie giełdy USA, newsy i prognoza na kolejną sesję">
+<meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1320" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Wall Street Dziś</h1>
+        <p id="subtitle" class="sub">Ładuję raport…</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="install" class="btn ghost" hidden>Zainstaluj</button>
+      <button id="refresh" class="btn icon" aria-label="Odśwież raport" title="Odśwież">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="banner" class="banner" hidden></div>
+</header>
+
+<main id="view" class="view" tabindex="-1" aria-live="polite"></main>
+
+<nav class="tabs" aria-label="Sekcje">
+  <a href="#dzis" data-tab="dzis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Dziś</a>
+  <a href="#prognoza" data-tab="prognoza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 0 1 16 0M12 18l4-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Prognoza</a>
+  <a href="#newsy" data-tab="newsy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h11v14H6a1 1 0 0 1-1-1zM16 9h3v9a1 1 0 0 1-1 1h-2M8 9h5M8 13h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Newsy</a>
+  <a href="#historia" data-tab="historia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Historia</a>
+</nav>
+
+<script src="app.js"></script>

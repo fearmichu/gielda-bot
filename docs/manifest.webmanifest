@@ -1,0 +1,17 @@
+{
+  "name": "Wall Street Dziś – raport giełdowy USA",
+  "short_name": "Wall Street",
+  "description": "Podsumowanie sesji w USA, newsy i prognoza na kolejną sesję",
+  "lang": "pl",
+  "start_url": "./#dzis",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D1320",
+  "theme_color": "#0D1320",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

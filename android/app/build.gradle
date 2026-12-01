@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Adres aplikacji (GitHub Pages) – automat podaje go sam: -PappUrl=https://<nazwa>.github.io/<repo>/
+def appUrl = (project.findProperty('appUrl') ?: 'https://example.github.io/gielda-bot/').toString()
+if (!appUrl.endsWith('/')) appUrl += '/'
+
+android {
+    namespace 'pl.wallstreetdzis.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'pl.wallstreetdzis.app'
+        minSdk 24
+        targetSdk 34
+        versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
+        versionName "1.${versionCode}"
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        // Stały klucz w repozytorium, żeby kolejne wersje instalowały się jako aktualizacja.
+        shared {
+            storeFile rootProject.file('wallstreet.keystore')
+            storePassword 'wallstreet'
+            keyAlias 'wallstreet'
+            keyPassword 'wallstreet'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

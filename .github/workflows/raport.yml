@@ -1,0 +1,42 @@
+name: Raport giełdowy
+
+on:
+  schedule:
+    # pn–pt 21:35 UTC = 22:35 czasu polskiego zimą (latem 23:35)
+    - cron: "35 21 * * 1-5"
+  workflow_dispatch: {}   # przycisk "Run workflow" – ręczne uruchomienie (też z telefonu)
+  push:                   # pierwszy raport od razu po wgraniu / zmianie kodu bota
+    branches: [main]
+    paths: ["*.py", "requirements.txt", ".github/workflows/raport.yml"]
+
+permissions:
+  contents: write         # zapis nowych danych dla aplikacji w docs/data
+
+concurrency:
+  group: raport
+  cancel-in-progress: false
+
+jobs:
+  raport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Generuj raport (aplikacja + Telegram)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # opcjonalnie
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}       # opcjonalnie
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}     # opcjonalnie
+        run: python bot.py --web docs --telegram
+      - name: Zapisz dane aplikacji w repozytorium
+        run: |
+          git config user.name "gielda-bot"
+          git config user.email "gielda-bot@users.noreply.github.com"
+          git add docs/data
+          git commit -m "Raport $(date -u +%F)" || echo "Brak zmian"
+          git push
