@@ -216,7 +216,7 @@
   },
   {
    "date": "2026-11-23",
-   "title": "Góra i brzuch",
+   "title": "Góra",
    "place": "",
    "status": "done",
    "items": [
@@ -506,7 +506,7 @@
   },
   {
    "date": "2026-11-30",
-   "title": "Góra i brzuch",
+   "title": "Góra",
    "place": "",
    "status": "done",
    "items": [
@@ -691,7 +691,7 @@
   },
   {
    "id": "gora",
-   "name": "Góra i brzuch",
+   "name": "Góra",
    "weekday": 1,
    "items": [
     {
@@ -738,7 +738,7 @@
   },
   {
    "id": "fullbody",
-   "name": "Full body",
+   "name": "Full body workout",
    "weekday": 5,
    "items": [
     {
@@ -778,5 +778,5 @@
    ]
   }
  ],
- "rev": 2
+ "rev": 3
 }

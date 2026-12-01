@@ -195,6 +195,12 @@ function setsSummary(it) {
   return parts.join("") + (it.load ? `<span class="set load">${esc(it.load)}</span>` : "");
 }
 
+/** Krótka etykieta do kalendarza: „Full body workout” → „Full body”, „Nogi i pośladki” → „Nogi”. */
+function calLabel(title) {
+  const w = String(title || "Trening").split(/[ ,]+/).filter(Boolean);
+  return w[0].length <= 4 && w[1] && !["i", "z", "na", "+"].includes(w[1].toLowerCase()) ? `${w[0]} ${w[1]}` : w[0];
+}
+
 function calendar() {
   const [y, m] = ui.month.split("-").map(Number);
   const first = new Date(y, m - 1, 1);
@@ -208,7 +214,7 @@ function calendar() {
     const cls = ["cell", t ? t.status : "", date === today() ? "today" : "", date === ui.sel ? "sel" : ""].join(" ");
     const lbl = t ? `${longDate(date)}: ${t.title || "trening"} (${t.status === "done" ? "wykonany" : "zaplanowany"})` : longDate(date);
     cells.push(`<button class="${cls}" data-day="${date}" aria-label="${esc(lbl)}" aria-pressed="${date === ui.sel}">
-      <span class="n">${d}</span>${t ? `<span class="tag">${esc((t.title || "Trening").split(/[ ,]/)[0])}</span>` : ""}</button>`);
+      <span class="n">${d}</span>${t ? `<span class="tag">${esc(calLabel(t.title))}</span>` : ""}</button>`);
   }
   return `<section class="card cal">
     <div class="cal-head">
@@ -661,7 +667,14 @@ async function start() {
   } else if (seed && (seed.rev || 1) > (S.seedRev || 1)) {
     // nowa wersja danych startowych (np. nowy szablon) – dopisz tylko to, czego brakuje
     for (const e of seed.exercises || []) if (!S.exercises[e.id]) S.exercises[e.id] = { reels: [], notes: "", ...e };
-    for (const t of seed.templates || []) if (!S.templates.some((x) => x.id === t.id)) S.templates.push(t);
+    for (const t of seed.templates || []) {
+      const mine = S.templates.find((x) => x.id === t.id);
+      if (!mine) { S.templates.push(t); continue; }
+      if (mine.name !== t.name) { // zmiana nazwy szablonu – także w treningach o starej nazwie
+        for (const d of Object.values(S.days)) if (d.title === mine.name) d.title = t.name;
+        mine.name = t.name;
+      }
+    }
     S.seedRev = seed.rev;
     planFuture(12);
     await save();
