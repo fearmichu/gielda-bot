@@ -129,7 +129,8 @@ def forecast_next_day(hist: dict[str, pd.DataFrame], news_sentiment: float | Non
     if futures_move is not None:
         comps["Kontrakty po sesji"] = float(np.clip(futures_move * 0.08, -0.08, 0.08))
     final = float(np.clip(0.5 + sum(comps.values()), 0.05, 0.95))
-    direction = "WZROSTOWY 📈" if final >= 0.55 else "SPADKOWY 📉" if final <= 0.45 else "NEUTRALNY ↔️"
+    r = round(final, 2)  # próg zgodny z tym, co widać w raporcie (zaokrąglone %)
+    direction = "WZROSTOWY 📈" if r >= 0.55 else "SPADKOWY 📉" if r <= 0.45 else "NEUTRALNY ↔️"
 
     spx = hist["^GSPC"]
     c = spx["Close"]

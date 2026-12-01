@@ -26,6 +26,7 @@ def clean(o):
 
 
 def direction_key(prob: float) -> str:
+    prob = round(prob, 2)
     return "up" if prob >= 0.55 else "down" if prob <= 0.45 else "flat"
 
 
