@@ -735,6 +735,48 @@
     "Bieg – 2 km, prędkość 10,5, bez nachylenia",
     "Marsz – nachylenie 4,5→5,5, prędkość 6,0, 1 km"
    ]
+  },
+  {
+   "id": "fullbody",
+   "name": "Full body",
+   "weekday": 5,
+   "items": [
+    {
+     "ex": "hipthrust",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "przysiad",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "dwojki",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "klatka",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "podciaganie",
+     "sets": 3,
+     "reps": 10
+    },
+    {
+     "ex": "brzuszki",
+     "sets": 3,
+     "reps": 10
+    }
+   ],
+   "cardio": [
+    "Bieg – prędkość 10,5, bez nachylenia, 2 km",
+    "Marsz – nachylenie 4,5, prędkość 6,0, 1 km"
+   ]
   }
- ]
+ ],
+ "rev": 2
 }

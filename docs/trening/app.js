@@ -348,9 +348,7 @@ function reelForm(owner) {
 function welcomeCard() {
   if (Object.keys(S.days).length) return "";
   return `<section class="card share"><h3 class="first">Witaj!</h3>
-    <p class="small">Masz plik z zapisanymi treningami (kopia <code>.json</code>)? Wczytaj go – uzupełni kalendarz, ćwiczenia, szablony i plan.</p>
-    <div class="row-btns"><label class="btn primary">Wczytaj plik z treningami<input type="file" accept="application/json,.json" hidden data-import></label></div>
-    <p class="muted tiny-txt" id="backup-msg">Możesz też zacząć od zera: wybierz dzień i dodaj trening.</p></section>`;
+    <p class="small">Wybierz dzień w kalendarzu i dodaj pierwszy trening.</p></section>`;
 }
 
 function viewCalendar() {
@@ -426,19 +424,10 @@ function viewMore() {
     <div class="row-btns"><button class="btn primary" data-replan>Zaplanuj 12 tygodni od jutra</button></div>
     <p class="muted tiny-txt">Treningi, które ręcznie zmieniono, zostają bez zmian.</p></section>
   <section class="card"><h3 class="first">Szablony</h3>
-    <ul class="hist">${S.templates.map((t, i) => `<li><div class="sec-head"><span><b>${esc(t.name)}</b> · ${DNI[t.weekday]}</span>
+    <ul class="hist">${S.templates.map((t, i) => `<li><div class="sec-head"><span><b>${esc(t.name)}</b> · ${t.weekday >= 0 ? DNI[t.weekday] : "bez planowania"}</span>
       <span class="mini-btns"><select class="inp" data-tpl-wd="${i}" aria-label="Dzień tygodnia">${DNI.map((d, k) => `<option value="${k}" ${k === t.weekday ? "selected" : ""}>${d}</option>`).join("")}<option value="-1" ${t.weekday === -1 ? "selected" : ""}>bez planowania</option></select>
       <button class="btn tiny ghost" data-del-tpl="${i}">${ui.armed === "tpl" + i ? "Na pewno?" : "Usuń"}</button></span></div>
-      <p class="muted small">${t.items.map((x) => esc(S.exercises[x.ex]?.name || x.ex)).join(", ")}</p></li>`).join("") || `<li class="muted">Brak szablonów. Otwórz trening i wybierz „Edytuj → Zapisz jako szablon”.</li>`}</ul></section>
-  <section class="card"><h3 class="first">Instalacja na telefonie</h3>
-    <p class="small"><b>Android:</b> zainstaluj plik <a href="https://github.com/fearmichu/gielda-bot/releases/download/apk/Trening.apk">Trening.apk</a> albo w Chrome wybierz ⋮ → „Zainstaluj aplikację”. Wtedy w Instagramie zadziała <b>Udostępnij → Trening</b>.</p>
-    <p class="small"><b>iPhone:</b> otwórz tę stronę w Safari, dotknij <b>Udostępnij</b> (kwadrat ze strzałką) → <b>Do ekranu początkowego</b>. Rolki dodajesz przez „Kopiuj link” w Instagramie i przycisk „Wklej” w aplikacji.</p>
-    <p class="muted tiny-txt">Dane w wersji z Safari, z Chrome i z APK są zapisywane osobno. Żeby je przenieść, użyj kopii zapasowej.</p></section>
-  <section class="card"><h3 class="first">Kopia zapasowa</h3>
-    <p class="small">Dane są zapisane tylko w tym telefonie. Rób co jakiś czas kopię, np. przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
-    <div class="row-btns"><button class="btn" data-export>Zapisz kopię (plik)</button>
-      <label class="btn">Wczytaj kopię<input type="file" accept="application/json,.json" hidden data-import></label></div>
-    <p class="muted tiny-txt" id="backup-msg"></p></section>`;
+      <p class="muted small">${t.items.map((x) => esc(S.exercises[x.ex]?.name || x.ex)).join(", ")}</p></li>`).join("") || `<li class="muted">Brak szablonów. Otwórz trening i wybierz „Edytuj → Zapisz jako szablon”.</li>`}</ul></section>`;
 }
 
 function render() {
@@ -662,9 +651,18 @@ async function start() {
   const shared = firstUrl([q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" "));
   if (shared) ui.share = shared;
   try { await DB.open(); S = await DB.get("kv", "state"); } catch { storageOk = false; }
+  let seed = null;
+  try { seed = await (await fetch("seed.json", { cache: "no-store" })).json(); } catch { /* brak danych startowych */ }
   if (!S) {
-    try { S = fromSeed(await (await fetch("seed.json", { cache: "no-store" })).json()); }
-    catch { S = fromSeed({ exercises: [], days: [], templates: [] }); }
+    S = fromSeed(seed || { exercises: [], days: [], templates: [] });
+    S.seedRev = seed?.rev || 1;
+    planFuture(12);
+    await save();
+  } else if (seed && (seed.rev || 1) > (S.seedRev || 1)) {
+    // nowa wersja danych startowych (np. nowy szablon) – dopisz tylko to, czego brakuje
+    for (const e of seed.exercises || []) if (!S.exercises[e.id]) S.exercises[e.id] = { reels: [], notes: "", ...e };
+    for (const t of seed.templates || []) if (!S.templates.some((x) => x.id === t.id)) S.templates.push(t);
+    S.seedRev = seed.rev;
     planFuture(12);
     await save();
   }
