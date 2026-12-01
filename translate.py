@@ -82,6 +82,27 @@ def _google(titles: list[str], target: str) -> dict[str, str]:
     return out
 
 
+def _gtx(titles: list[str], target: str) -> dict[str, str]:
+    """Publiczne API Google Translate (to samo, z którego korzysta tłumacz w przeglądarce)."""
+    import requests
+
+    url = "https://translate.googleapis.com/translate_a/single"
+    out: dict[str, str] = {}
+    for chunk in _chunks(titles, 3500):
+        r = requests.post(url, params={"client": "gtx", "sl": "auto", "tl": target, "dt": "t"},
+                          data={"q": "\n".join(chunk)}, timeout=30,
+                          headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        text = "".join(seg[0] for seg in r.json()[0] if seg and seg[0])
+        parts = [p.strip() for p in text.split("\n")]
+        if len(parts) == len(chunk):
+            out.update({s: d for s, d in zip(chunk, parts) if d})
+    return out
+
+
+LAST_INFO: dict = {}
+
+
 def translate_titles(titles: list[str], target: str = "pl", model: str = "claude-opus-5-5") -> dict[str, str]:
     """Zwraca słownik {oryginał: tłumaczenie}. Brakujące pozycje = brak tłumaczenia."""
     titles = list(dict.fromkeys(t for t in titles if t and t.strip()))
@@ -93,12 +114,18 @@ def translate_titles(titles: list[str], target: str = "pl", model: str = "claude
             out = _claude(titles, target, model)
         except Exception as e:
             print(f"  [tłumaczenie] Claude niedostępny ({e.__class__.__name__}) – używam Google Translate")
-    missing = [t for t in titles if t not in out]
-    if missing:
+    LAST_INFO.clear()
+    LAST_INFO["claude"] = len(out)
+    for name, fn in (("google_api", _gtx), ("deep_translator", _google)):
+        missing = [t for t in titles if t not in out]
+        if not missing:
+            break
         try:
-            out.update(_google(missing, target))
-        except ImportError:
-            print("  [tłumaczenie] brak pakietu deep-translator – nagłówki zostaną w oryginale")
+            got = fn(missing, target)
+            out.update(got)
+            LAST_INFO[name] = len(got)
         except Exception as e:
-            print(f"  [tłumaczenie] Google Translate niedostępny ({e.__class__.__name__})")
+            LAST_INFO[name] = f"{e.__class__.__name__}: {str(e)[:120]}"
+            print(f"  [tłumaczenie] {name} niedostępny ({e.__class__.__name__}: {str(e)[:80]})")
+    LAST_INFO["total"] = f"{len(out)}/{len(titles)}"
     return out

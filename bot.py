@@ -121,6 +121,7 @@ def run(args) -> Path:
             print(f"▶ Tłumaczę {len(set(titles))} nagłówków ({C.TRANSLATE_NEWS_TO})…")
             translations = DEMO_TRANSLATIONS if args.demo else translate_titles(titles, C.TRANSLATE_NEWS_TO, C.CLAUDE_MODEL)
             print(f"  przetłumaczono {len(translations)}")
+            from translate import LAST_INFO
 
         payload = build_payload(
             hist=hist, idx_rows=idx_rows, macro_rows=macro_rows, sector_rows=sector_rows,
@@ -130,6 +131,8 @@ def run(args) -> Path:
             company_news=company_news, translations=translations, stocks_cfg=C.STOCKS,
             default_watchlist=C.DEFAULT_WATCHLIST, lang=C.TRANSLATE_NEWS_TO,
         )
+        if C.TRANSLATE_NEWS_TO and not args.no_translate and not args.demo:
+            payload["translation_info"] = dict(LAST_INFO)
         print(f"✔ Dane dla aplikacji: {export(args.web, payload, hist)}")
 
     if args.telegram:
