@@ -99,6 +99,16 @@ Klucz podpisu (`android/wallstreet.keystore`) leży w repozytorium, żeby aktual
 
 Nagłówki są tłumaczone na polski automatycznie. Jeśli ustawisz `ANTHROPIC_API_KEY`, tłumaczy Claude, który lepiej radzi sobie z żargonem giełdowym. Bez klucza tłumaczy darmowy Google Translate. Język zmienisz w `config.py` (`TRANSLATE_NEWS_TO`, np. `"de"`; pusty tekst wyłącza tłumaczenie). W aplikacji przełącznik PL/EN pokazuje oryginał.
 
+## Dziennik treningów (osobna aplikacja)
+
+Adres: `https://fearmichu.github.io/gielda-bot/trening/`. Otwórz w Chrome na Androidzie i wybierz ⋮ → **Zainstaluj aplikację**.
+
+- Kalendarz miesiąca: wykonane i zaplanowane treningi. Dotknięcie dnia pokazuje trening.
+- Każdy dzień ma ćwiczenia z seriami, powtórzeniami i ciężarem, cardio, notatki i odczucia, zdjęcia oraz rolki z Instagrama.
+- Rolki: wklej link albo w Instagramie wybierz **Udostępnij → Trening**. Rolkę można przypiąć do dnia albo do ćwiczenia (wtedy pokazuje się przy każdym treningu z tym ćwiczeniem).
+- Plan na 12 tygodni z szablonów (niedziela: nogi i pośladki, poniedziałek: góra i brzuch). Ciężary pochodzą z ostatniego wykonanego treningu, a co 6 treningów danej partii ciała rosną o 5% (zaokrąglone do 0,5 kg).
+- Dane są zapisane tylko w telefonie. W zakładce **Plan i kopia** zapiszesz kopię do pliku albo ją wczytasz.
+
 ## Dostosowanie
 
 W `config.py` zmienisz listę spółek (`STOCKS`), sektory, kanały RSS (`NEWS_FEEDS`), okno newsów i długość historii.

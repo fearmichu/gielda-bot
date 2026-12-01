@@ -1,0 +1,23 @@
+{
+  "name": "Dziennik treningów",
+  "short_name": "Trening",
+  "description": "Kalendarz treningów z planem, progresją ciężarów, notatkami, zdjęciami i rolkami z Instagrama",
+  "lang": "pl",
+  "id": "./",
+  "start_url": "./#kalendarz",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121614",
+  "theme_color": "#121614",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {"title": "title", "text": "text", "url": "url"}
+  }
+}
