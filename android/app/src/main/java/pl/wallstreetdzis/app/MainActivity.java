@@ -22,7 +22,13 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
@@ -171,6 +177,49 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Brak aplikacji do zapisu plików", Toast.LENGTH_LONG).show();
                 }
             });
+        }
+
+        /**
+         * Tylko dla aplikacji wbudowanych w assets (Radar SanDisk): pobiera notowania z Yahoo Finance
+         * poza WebView (strona z file:// nie może tego zrobić przez CORS) i oddaje wynik do
+         * window.__nativeResolve(id, ok, tekst).
+         */
+        @JavascriptInterface
+        public void fetchText(final String id, final String address) {
+            if (!BuildConfig.APP_URL.startsWith("file:///android_asset/")) return;
+            new Thread(() -> {
+                boolean ok = false;
+                String text;
+                HttpURLConnection c = null;
+                try {
+                    URL u = new URL(address);
+                    String host = u.getHost();
+                    if (!"https".equals(u.getProtocol())
+                            || !("query1.finance.yahoo.com".equals(host) || "query2.finance.yahoo.com".equals(host))) {
+                        throw new Exception("Niedozwolony adres");
+                    }
+                    c = (HttpURLConnection) u.openConnection();
+                    c.setConnectTimeout(10000);
+                    c.setReadTimeout(15000);
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) RadarSanDisk/" + BuildConfig.VERSION_NAME);
+                    int code = c.getResponseCode();
+                    if (code < 200 || code > 299) throw new Exception("HTTP " + code);
+                    StringBuilder sb = new StringBuilder();
+                    try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = r.readLine()) != null) sb.append(line).append('\n');
+                    }
+                    text = sb.toString();
+                    ok = true;
+                } catch (Exception e) {
+                    text = e.getMessage() != null ? e.getMessage() : "Błąd sieci";
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+                final String js = "window.__nativeResolve && window.__nativeResolve("
+                        + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(text) + ");";
+                runOnUiThread(() -> web.evaluateJavascript(js, null));
+            }).start();
         }
     }
 

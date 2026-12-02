@@ -1,0 +1,55 @@
+name: Radar SanDisk (APK)
+
+on:
+  workflow_dispatch: {}          # ręcznie: Actions → Radar SanDisk (APK) → Run workflow
+  push:
+    branches: [radar-sandisk, main]
+    paths: ["android/**", ".github/workflows/sandisk.yml"]
+
+permissions:
+  contents: write                # publikacja pliku APK w zakładce Releases
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK (preinstalowany na maszynie GitHuba)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Zbuduj APK
+        working-directory: android
+        run: gradle assembleSandiskRelease --no-daemon -PversionCode=${{ github.run_number }}
+
+      - name: Zbierz plik APK
+        run: |
+          cp android/app/build/outputs/apk/sandisk/release/app-sandisk-release.apk RadarSanDisk.apk
+          ls -la RadarSanDisk.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: radar-sandisk-apk
+          path: RadarSanDisk.apk
+
+      - name: Opublikuj w Releases (stały link do pobrania)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk >/dev/null 2>&1 || gh release create apk \
+            --title "Aplikacje Android" \
+            --notes "Aplikacje do pobrania na telefon; nowe wersje instalują się jako aktualizacja."
+          gh release upload apk RadarSanDisk.apk --clobber
+          echo "https://github.com/${{ github.repository }}/releases/download/apk/RadarSanDisk.apk"

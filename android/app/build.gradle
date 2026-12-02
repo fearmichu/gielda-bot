@@ -18,7 +18,7 @@ android {
         versionName "1.${versionCode}"
     }
 
-    // Dwie aplikacje z jednego kodu: giełda i dziennik treningów
+    // Trzy aplikacje z jednego kodu: giełda, dziennik treningów i Radar SanDisk
     flavorDimensions 'app'
     productFlavors {
         gielda {
@@ -30,6 +30,12 @@ android {
             dimension 'app'
             applicationId 'pl.dzienniktreningow.app'
             buildConfigField 'String', 'APP_URL', "\"${appUrl}trening/\""
+        }
+        sandisk {
+            dimension 'app'
+            applicationId 'pl.radarsandisk.app'
+            // Strona jest w samej aplikacji (assets), kurs pobiera z Yahoo Finance przez AndroidBridge.fetchText
+            buildConfigField 'String', 'APP_URL', '"file:///android_asset/index.html"'
         }
     }
 

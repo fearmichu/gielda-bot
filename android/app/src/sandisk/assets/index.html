@@ -1,0 +1,456 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Radar SanDisk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; summary strip on top, then forecast tool, history with reasons, the 2000 question, method. */
+:root{
+  --bg:#f3f5f8; --panel:#ffffff; --ink:#132033; --muted:#5b6778; --line:#dde3ea;
+  --accent:#2f5bd3; --accent-soft:#e3eafb; --band1:rgba(47,91,211,.13); --band2:rgba(47,91,211,.26);
+  --up:#11875a; --up-soft:#dff3ea; --down:#c4352b; --down-soft:#fbe4e1; --warn:#a66a00; --warn-soft:#fbefd6;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1420; --panel:#151d2c; --ink:#e6ebf3; --muted:#97a3b6; --line:#273246;
+  --accent:#7c9cf5; --accent-soft:#1f2b48; --band1:rgba(124,156,245,.16); --band2:rgba(124,156,245,.32);
+  --up:#3fcf8e; --up-soft:#123326; --down:#ff7a6e; --down-soft:#3a1a18; --warn:#f0b44c; --warn-soft:#3a2c12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1420; --panel:#151d2c; --ink:#e6ebf3; --muted:#97a3b6; --line:#273246;
+  --accent:#7c9cf5; --accent-soft:#1f2b48; --band1:rgba(124,156,245,.16); --band2:rgba(124,156,245,.32);
+  --up:#3fcf8e; --up-soft:#123326; --down:#ff7a6e; --down-soft:#3a1a18; --warn:#f0b44c; --warn-soft:#3a2c12; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+section{display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.prose{max-width:68ch;display:grid;gap:12px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end}
+.quote{text-align:right;display:grid;gap:4px;justify-items:end}
+.price{font-family:var(--mono);font-size:clamp(34px,6vw,48px);font-weight:500;line-height:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-family:var(--mono);font-size:13px;font-weight:500}
+.pill.up{background:var(--up-soft);color:var(--up)} .pill.down{background:var(--down-soft);color:var(--down)} .pill.flat{background:var(--accent-soft);color:var(--accent)}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.status b{color:var(--ink);font-weight:600}
+.summary{border-left:3px solid var(--accent);padding-left:14px}
+
+/* forecast */
+.fc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:2px}
+.stat .v{font-family:var(--mono);font-size:20px}
+.stat .k{font-size:12px;color:var(--muted)}
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.chartbox{width:100%;overflow:hidden}
+.controls{display:grid;gap:12px}
+.cat{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.cat:first-child{border-top:0}
+.cat label{cursor:pointer}
+.cat .lab{font-weight:500}
+.cat .note{font-size:13px;color:var(--muted)}
+.cat select{font-family:var(--mono);font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.row label{font-size:13px;color:var(--muted)}
+input[type=range]{accent-color:var(--accent);width:160px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.btn{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:8px;background:var(--accent);color:#fff;padding:8px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+/* timeline */
+.tl{display:grid;gap:0}
+.ev{display:grid;grid-template-columns:110px 92px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .d{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.ev .c{display:grid;gap:4px;justify-items:start}
+.ev .why{display:grid;gap:6px;min-width:0}
+.ev .src{font-size:12px}
+.ev .src a{margin-right:10px}
+.tag{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
+
+/* 2000 */
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.big .stat .v{font-size:24px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;min-width:520px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+td.hit{background:var(--up-soft);color:var(--up);font-weight:600}
+td.near{background:var(--warn-soft);color:var(--warn)}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.calc input{font-family:var(--mono);font-size:15px;width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+ul{margin:0;padding-left:20px;display:grid;gap:6px}
+
+@media (max-width:760px){
+  .top{grid-template-columns:1fr}.quote{text-align:left;justify-items:start}
+  .fc{grid-template-columns:1fr}
+  .ev{grid-template-columns:1fr;gap:6px}
+  .big{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header class="top">
+    <div style="display:grid;gap:8px">
+      <span class="eyebrow">Nasdaq · SNDK · ceny po splicie 8:1</span>
+      <h1>Radar SanDisk</h1>
+      <div class="status" id="status"><span>Łączenie z bazą danych…</span></div>
+    </div>
+    <div class="quote">
+      <span class="eyebrow" id="qLabel">Ostatnie zamknięcie</span>
+      <div class="price" id="qPrice">—</div>
+      <div id="qChange"></div>
+      <div class="muted num" id="qPre" style="font-size:13px"></div>
+    </div>
+  </header>
+
+  <p class="summary prose" id="summary">Tu pojawi się krótkie podsumowanie sytuacji, odświeżane po każdej sesji w USA.</p>
+
+  <!-- FORECAST -->
+  <section aria-labelledby="h-fc">
+    <div style="display:grid;gap:4px">
+      <span class="eyebrow">Algorytm · 5 najbliższych sesji</span>
+      <h2 id="h-fc">Prognoza na tydzień</h2>
+    </div>
+    <div class="fc">
+      <div class="panel" style="display:grid;gap:14px;min-width:0">
+        <div class="row">
+          <span style="font-size:13px" class="muted">Start od:</span>
+          <div class="seg" role="group" aria-label="Cena startowa">
+            <button id="startClose" aria-pressed="true">zamknięcia</button>
+            <button id="startPre" aria-pressed="false">notowań nocnych</button>
+          </div>
+        </div>
+        <div class="chartbox" id="fan"></div>
+        <div class="stats" id="fcStats"></div>
+        <p class="muted" style="font-size:13px">Pas ciemniejszy: 50% symulacji (od 25. do 75. percentyla). Pas jaśniejszy: 90% symulacji (5.–95.). Linia: mediana.</p>
+      </div>
+      <div class="panel controls" style="min-width:0">
+        <h3>Co wpływa na prognozę</h3>
+        <p class="muted" style="font-size:13px">Każdy czynnik ma siłę od −2 (mocno w dół) do +2 (mocno w górę). Możesz je zmieniać albo wyłączać, a prognoza przeliczy się od razu.</p>
+        <div id="cats"><div class="empty">Czynniki pojawią się po wczytaniu danych.</div></div>
+        <div class="row">
+          <label for="vol">Dzienna zmienność</label>
+          <input type="range" id="vol" min="2" max="12" step="0.5" value="6">
+          <span class="num" id="volOut">6,0%</span>
+        </div>
+        <div class="row"><button class="btn ghost" id="reset">Przywróć ustawienia z analizy</button><button class="btn" id="refresh">Odśwież kurs</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section aria-labelledby="h-hist">
+    <div style="display:grid;gap:4px">
+      <span class="eyebrow">Monitoring · wzrosty i spadki z wyjaśnieniem</span>
+      <h2 id="h-hist">Co się działo i dlaczego</h2>
+    </div>
+    <div class="panel" style="display:grid;gap:12px;min-width:0">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Zakres wykresu">
+          <button id="rRecent" aria-pressed="true">Ostatnie tygodnie</button>
+          <button id="rAll" aria-pressed="false">Od rekordu</button>
+        </div>
+      </div>
+      <div class="chartbox" id="hist"></div>
+    </div>
+    <div class="panel"><div class="tl" id="tl"><div class="empty">Historia sesji wczytuje się z bazy. Nowe sesje dochodzą po każdej aktualizacji.</div></div></div>
+  </section>
+
+  <!-- 2000 -->
+  <section aria-labelledby="h-2k">
+    <div style="display:grid;gap:4px">
+      <span class="eyebrow">Split 8:1 · scenariusze</span>
+      <h2 id="h-2k">Czy SanDisk wróci do 2000 USD?</h2>
+    </div>
+    <div class="panel prose" style="max-width:none">
+      <div class="prose">
+        <h3>Najpierw split, bo bez niego liczby nie mają sensu</h3>
+        <p>19 listopada 2026 SanDisk podzielił akcje w stosunku 8 do 1. Kto miał 1 akcję, ma teraz 8. Cena każdej akcji spadła do 1/8, ale wartość całego pakietu się nie zmieniła. Ostatnie zamknięcie przed splitem to 755,16 USD, czyli 94,40 USD po podzieleniu przez 8.</p>
+        <p>Dlatego „2000 USD” sprzed splitu to dziś <b class="num">250 USD</b> za akcję. Rekord z końca czerwca 2026 to 2354,40 USD przed splitem, czyli <b class="num">294,30 USD</b> dziś. Natomiast 2000 USD za jedną dzisiejszą akcję oznaczałoby 16 000 USD w starych akcjach i wycenę firmy około 2,35 bln USD. To nierealne w przewidywalnym czasie.</p>
+        <p>Uwaga na nagłówki: Rosenblatt „obciął cel z 2400 do 300 USD”, ale to tylko przeliczenie przez split (2400 ÷ 8 = 300). Rekomendacja nadal brzmi „kupuj”.</p>
+      </div>
+      <div class="big">
+        <div class="stat"><span class="k">Cel „2000 sprzed splitu”</span><span class="v">250,00 USD</span></div>
+        <div class="stat"><span class="k">Potrzebny wzrost od ostatniego zamknięcia</span><span class="v" id="needUp">—</span></div>
+        <div class="stat"><span class="k">Średni cel analityków (12 mies.)</span><span class="v">~257 USD</span></div>
+      </div>
+      <div class="calc">
+        <label for="pre" class="muted" style="font-size:13px">Przelicz cenę sprzed splitu:</label>
+        <input id="pre" type="number" inputmode="decimal" value="2000" min="0" step="10">
+        <span class="num" id="preOut">= 250,00 USD po splicie</span>
+      </div>
+      <div class="prose">
+        <h3>Co musiałoby się stać</h3>
+        <p>Cena akcji to w uproszczeniu zysk na akcję razy mnożnik, który rynek jest gotów zapłacić (C/Z). SanDisk zarabia teraz bardzo dużo: w kwartale lipiec–wrzesień 11,0 mld USD przychodu, a prognoza na kolejny kwartał daje około 7 USD zysku na akcję po splicie. W skali roku to około 28 USD. Przy cenie około 94 USD rynek płaci więc tylko około 3,4 raza roczny zysk.</p>
+        <p>Tak niski mnożnik oznacza, że inwestorzy nie wierzą, że te zyski się utrzymają. Pamięć flash (NAND) to branża cykliczna: po latach niedoboru przychodzi nadpodaż i ceny spadają. Właśnie pojawił się pierwszy od 23 miesięcy spadek cen kontraktowych NAND, a TrendForce spodziewa się spadku do 5% w I kwartale 2027.</p>
+        <p>Tabela pokazuje, jaka wyszłaby cena przy różnych zyskach i mnożnikach. Zielone pola to poziom co najmniej 250 USD (2000 sprzed splitu).</p>
+      </div>
+      <div class="tablewrap"><table id="matrix" aria-label="Cena akcji przy różnych zyskach i mnożnikach"></table></div>
+      <div class="prose">
+        <h3>Moja ocena</h3>
+        <ul>
+          <li><b>W najbliższym tygodniu:</b> praktycznie zero szans. Potrzebny byłby wzrost o ponad 160%.</li>
+          <li><b>W ciągu 12 miesięcy:</b> możliwe, ale tylko w scenariuszu, w którym zyski zostają wysokie (kontrakty długoterminowe do 2029, popyt z centrów danych AI) i rynek zaczyna płacić za nie około 9 razy zysk zamiast 3–4. Średni cel analityków (~257 USD) zakłada właśnie taki scenariusz. Cele analityków w tym cyklu były jednak mocno zmienne.</li>
+          <li><b>Co by przekreśliło ten scenariusz:</b> dłuższy spadek cen NAND w 2027, nadpodaż od Samsunga, Micron i chińskich producentów, słabsze wydatki na AI.</li>
+          <li><b>Najbliższe ważne testy:</b> wyniki Microna (zwykle w połowie grudnia, jako sygnał dla całej branży) i raport SanDisk za II kwartał fiskalny pod koniec stycznia.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section aria-labelledby="h-m">
+    <h2 id="h-m">Jak działa algorytm</h2>
+    <div class="panel prose" style="max-width:none">
+      <div class="prose">
+        <p>Nikt nie potrafi dokładnie przewidzieć kursu na tydzień do przodu, więc algorytm nie podaje jednej ceny. Pokazuje zakres, w którym kurs najpewniej się znajdzie.</p>
+        <ul>
+          <li><b>Zmienność:</b> ostatnio SanDisk ruszał się średnio o około 6% dziennie (np. +16% 27 listopada). To ustawienie domyślne suwaka.</li>
+          <li><b>Kierunek:</b> każdy czynnik z listy (wiadomości, dane branżowe, analitycy, kalendarz) dostaje siłę od −2 do +2. Suma przesuwa średni dzienny ruch o 0,3 punktu procentowego na każdy punkt.</li>
+          <li><b>Symulacja:</b> 5000 losowych ścieżek na 5 sesji, z „grubymi ogonami” (rozkład t‑Studenta), bo akcje półprzewodników częściej robią bardzo duże skoki, niż zakłada zwykły rozkład normalny.</li>
+          <li><b>Aktualizacja:</b> aplikacja co minutę pobiera kurs z Yahoo Finance i na nowo liczy zmienność z ostatnich 20 sesji. Wyjaśnienia wydarzeń i czynniki prognozy pochodzą z analizy zapisanej w aplikacji (stan z dnia podanego u góry).</li>
+        </ul>
+      </div>
+      <p class="disclaimer">To narzędzie edukacyjne, a nie porada inwestycyjna. Nie jestem doradcą finansowym. Prognoza to rozkład prawdopodobieństwa oparty na założeniach, które mogą się okazać błędne. Decyzje inwestycyjne podejmujesz na własne ryzyko.</p>
+    </div>
+  </section>
+</div>
+
+<script id="snapshot" type="application/json">{"days": [{"close": 291.88, "date": "2026-06-25", "headline": "Rekord wszech czasów", "sources": [{"title": "Wisevoter", "url": "https://wisevoter.com/world/us/2026/12/01/sandisk-shares-rebound-after-november-selloff"}, {"title": "Yahoo Finance", "url": "https://finance.yahoo.com/markets/stocks/articles/sandisk-stock-soared-865-why-150003792.html"}], "why": "Szczyt rajdu napędzanego niedoborem pamięci NAND i popytem centrów danych AI. Od stycznia (ok. 30 USD po przeliczeniu) kurs wzrósł niemal dziesięciokrotnie. Najwyżej w ciągu sesji: 294,30 USD (2354,40 przed splitem)."}, {"changePct": 13.67, "close": 191.01, "date": "2026-08-13", "headline": "Mocne odbicie po wynikach za IV kwartał fiskalny", "sources": [{"title": "Phemex", "url": "https://phemex.com/blogs/sndk-price-prediction"}], "why": "Po korekcie od czerwcowego szczytu kurs odbił po bardzo dobrych wynikach i przejściu na długoterminowe kontrakty dostaw (LTA). Analitycy podnosili cele (Jefferies, Mizuho). W cenach sprzed splitu: 1528,11 USD."}, {"close": 156.95, "date": "2026-10-26", "headline": "Przed wynikami: kurs już wyraźnie niżej", "sources": [{"title": "24/7 Wall St.", "url": "https://247wallst.com/investing/2026/11/27/sandisk-surges-16-as-memory-stocks-extend-their-rebound-can-sndk-stock-blast-through-100-before-2026-ends/"}], "why": "Rynek obawiał się, że ceny NAND zbliżają się do szczytu, a nowe moce produkcyjne w branży (Samsung, Micron, Chiny) zepchną je w 2027 w dół."}, {"changePct": -5.32, "close": 166.26, "date": "2026-10-29", "headline": "Spadek mimo rekordowych wyników i ogłoszenia splitu", "sources": [{"title": "Raport SEC (8-K)", "url": "https://www.sec.gov/Archives/edgar/data/0002023554/000162828026068243/sndkq1-27ex991xpressrelease.htm"}, {"title": "Yahoo Finance", "url": "https://finance.yahoo.com/markets/stocks/articles/sandisk-sold-rest-decade-splitting-113633199.html"}], "why": "Przychód 11,0 mld USD (+23% kw/kw), prognoza na kolejny kwartał 12,2–12,6 mld USD, skup akcji za 5 mld USD i split 8:1. Firma mówi, że popyt przewyższa jej produkcję do końca dekady. Mimo to inwestorzy sprzedawali, bo uważają, że to szczyt cyklu, a marże już nie urosną. Cantor obniżył cel. W cenach sprzed splitu: 1330,05 USD."}, {"close": 97.03, "date": "2026-11-18", "headline": "Listopadowa wyprzedaż", "sources": [{"title": "Stocktwits", "url": "https://stocktwits.com/news-articles/markets/equity/mu-sndk-dram-inch-higher-overnight-after-mixed-week-japan-s-kioxia-plunges-after-cautious-memory-outlook/cNG9K4wR92O"}, {"title": "Gotrade", "url": "https://www.heygotrade.com/en/news/sandisk-sndk-stock-news-november-18-2026/"}], "why": "Na początku listopada Kioxia (partner produkcyjny SanDisk) spadła o ok. 16% po ostrożnej prognozie i sygnale, że wzrosty cen flash wygasają. 2 listopada Fox Advisors obniżył rekomendację do Equal-Weight. 17 listopada wyszło na jaw, że fundusz Druckenmillera sprzedał akcje. W cenach sprzed splitu: 776,22 USD."}, {"changePct": -2.71, "close": 94.4, "date": "2026-11-19", "headline": "Ostatnia sesja przed splitem", "sources": [{"title": "FinanceFeeds", "url": "https://financefeeds.com/sandisk-sndk-stock-93-wednesday-ubs-talk-today-after-three-gains-bull-99-bear-85/"}], "why": "Zamknięcie 755,16 USD przed splitem, czyli 94,40 USD po przeliczeniu. Obawy o nadpodaż NAND ciążyły całemu sektorowi pamięci. Od następnego dnia kurs notowany jest po splicie 8:1."}, {"close": 73.61, "date": "2026-11-25", "headline": "Dołek: wyprzedaż spółek AI", "sources": [{"title": "Wisevoter", "url": "https://wisevoter.com/world/us/2026/12/01/sandisk-shares-rebound-after-november-selloff"}, {"title": "Kotak Neo", "url": "https://www.kotakneo.com/news/stocks/sndk-stock-price-rises-as-sandisk-extends-rally-amid-ai-memory-chip-demand/"}], "why": "W kilka sesji po splicie kurs spadł o ponad 20%, w ciągu sesji nawet do 67,02 USD. Inwestorzy wyprzedawali półprzewodniki związane z AI z powodu obaw o skalę wydatków na infrastrukturę AI i wątpliwości wokół Nvidii. TrendForce prognozuje spadek cen kontraktowych NAND do 5% w I kw. 2027. Split nie miał z tym nic wspólnego, ale wielu inwestorów widziało „spadek o 87%”, który był tylko podziałem akcji."}, {"changePct": 15.96, "close": 85.36, "date": "2026-11-27", "headline": "Odbicie o 16%", "sources": [{"title": "Gotrade", "url": "https://www.heygotrade.com/en/news/sandisk-sndk-stock-news-november-30-2026/"}, {"title": "24/7 Wall St.", "url": "https://247wallst.com/investing/2026/11/27/sandisk-surges-16-as-memory-stocks-extend-their-rebound-can-sndk-stock-blast-through-100-before-2026-ends/"}], "why": "Sektor pamięci odbił po wyprzedaży. Dzień wcześniej Kioxia, z którą SanDisk produkuje niemal całą pamięć flash w Japonii, ogłosiła test pamięci z Nvidią. Sesja była skrócona (dzień po Święcie Dziękczynienia), więc ruch przy mniejszym obrocie. XTB: „odbicie wygląda na techniczne”."}, {"changePct": 5.24, "close": 89.83, "date": "2026-11-30", "headline": "Kontynuacja odbicia, wsparcie analityków", "sources": [{"title": "CoinCentral", "url": "https://coincentral.com/why-sandisk-sndk-stock-jumped-monday-four-catalysts-explained"}, {"title": "Benzinga", "url": "https://benzinga.com/trading-ideas/movers/26/11/63702330/sandisk-stock-continues-rally-as-memory-chipmakers-rebound-from-ai-selloff"}], "why": "Citi utrzymało rekomendację „kupuj” z celem 262,50 USD. KB Securities napisał, że rynek nie docenia popytu AI na pamięć masową. Micron i SK Hynix też rosły o ponad 6%. W ciągu sesji kurs był nawet przy 94,51 USD, ale część zysków oddał."}, {"changePct": 4.5, "close": 93.87, "date": "2026-12-01", "headline": "Huśtawka: −5% rano, +4,5% na zamknięciu", "sources": [{"title": "FinanceFeeds", "url": "https://financefeeds.com/sandisk-sndk-stock-93-wednesday-ubs-talk-today-after-three-gains-bull-99-bear-85/"}, {"title": "AD HOC NEWS", "url": "https://www.ad-hoc-news.de/boerse/news/corporate-news/sandisk-stock-rosenblatt-cuts-price-target-to-300-us-dollars/70572865"}, {"title": "Benzinga", "url": "https://www.benzinga.com/markets/tech/26/12/63740483/whats-going-on-with-sandisk-stock-tuesday-6"}], "why": "Rano kurs spadł do 85,26 USD: dane pokazały pierwszy od 23 miesięcy spadek cen kontraktowych NAND, a dyrektor technologiczny sprzedał akcje (w ramach wcześniej zaplanowanego programu). Po południu rajd półprzewodników prowadzony przez Nvidię wyniósł kurs do 93,87 USD, tuż pod poziom ostatniego zamknięcia przed splitem (94,40). Nagłówek o „cięciu celu przez Rosenblatt z 2400 do 300 USD” to tylko przeliczenie przez split."}], "meta": {"catalysts": [{"date": "2 XII", "effect": 0, "label": "Konferencja UBS: zarząd o cenach NAND w 2027", "note": "Może zadziałać w obie strony. Nocny spadek sugeruje, że rynek się obawia."}, {"date": "trwa", "effect": -1, "label": "Ceny kontraktowe NAND spadają (pierwszy raz od 23 miesięcy)", "note": "TrendForce: do −5% w I kw. 2027. Główne ryzyko dla zysków."}, {"date": "trwa", "effect": 1, "label": "Odbicie sektora pamięci i rajd spółek AI", "note": "Nvidia, Micron, SK Hynix rosną. Kioxia testuje pamięć z Nvidią."}, {"date": "", "effect": 0.5, "label": "Analitycy: średni cel ok. 257 USD, Citi 262,50", "note": "Większość ma „kupuj”, ale Fox Advisors obniżył ocenę."}, {"date": "", "effect": -0.5, "label": "Sprzedaż przez insiderów i wyjście funduszu Druckenmillera", "note": "Sygnał, że część dużych graczy realizuje zyski."}, {"date": "do 31 XII", "effect": -0.5, "label": "Western Digital sprzedaje resztę udziałów do końca 2026", "note": "Dodatkowa podaż akcji na rynku."}, {"date": "zwykle 1. piątek miesiąca", "effect": 0, "label": "Dane z rynku pracy USA", "note": "Wpływa na cały rynek i oczekiwania co do stóp procentowych."}], "dailyVol": 6, "last": 93.87, "premarket": 89.34, "premarketNote": "−4,8%, notowania nocne 2 XII", "summary": "SanDisk odbił o ok. 27% od dołka z 25 listopada, ale w nocy znów traci ok. 5%. Dziś zarząd występuje na konferencji UBS i rynek będzie słuchał, co powie o cenach pamięci NAND w 2027. Mój scenariusz bazowy na najbliższy tydzień: duże wahania w przedziale ok. 80–105 USD, bez wyraźnej przewagi wzrostów ani spadków.", "updatedAt": "2 grudnia 2026, 9:00"}}</script>
+<script>
+(function(){
+  "use strict";
+  var state = { days: [], meta: null, cats: [], vol: 6, start: "close", range: "recent", seed: 1 };
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n, d){ if(n==null||isNaN(n)) return "—"; return Number(n).toLocaleString("pl-PL",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}); };
+  var pct = function(n){ return (n>0?"+":"") + fmt(n,1) + "%"; };
+  var el = function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+  var SVGNS="http://www.w3.org/2000/svg";
+  var s = function(tag, attrs){ var e=document.createElementNS(SVGNS,tag); for(var k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  var dateFmt = function(iso){ var p=String(iso).split("-"); if(p.length<3) return String(iso); var m=["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"]; return parseInt(p[2],10)+" "+m[parseInt(p[1],10)-1]+" "+p[0]; };
+  var safeUrl = function(u){ return typeof u==="string" && u.indexOf("https://")===0 ? u : null; };
+
+  // ---------- header ----------
+  function src(){ return state.series && state.series.length ? state.series : state.days; }
+  function lastDay(){ var a=src(); return a.length ? a[a.length-1] : null; }
+  function renderHeader(){
+    var d = lastDay(), m = state.meta;
+    if(d){
+      $("qPrice").textContent = fmt(d.close) + " USD";
+      $("qLabel").textContent = (state.series && state.series.length ? "Kurs z " : "Zamknięcie ") + dateFmt(d.date);
+      var ch = $("qChange"); ch.textContent="";
+      if(typeof d.changePct==="number"){ var p=el("span","pill "+(d.changePct>0?"up":d.changePct<0?"down":"flat"), (d.changePct>0?"▲ ":d.changePct<0?"▼ ":"")+pct(d.changePct)); ch.appendChild(p); }
+      $("needUp").textContent = "+" + fmt((250/d.close-1)*100,0) + "%";
+    }
+    if(m){
+      $("qPre").textContent = (typeof m.premarket==="number") ? ("Poza sesją: " + fmt(m.premarket) + " USD" + (m.premarketNote? " · "+m.premarketNote : "")) : "";
+      if(m.summary) $("summary").textContent = m.summary;
+      var st=$("status"); st.textContent="";
+      var a=el("span"); a.appendChild(document.createTextNode("Analiza z: ")); a.appendChild(el("b",null, m.updatedAt||"—")); st.appendChild(a);
+      if(m.nextUpdate){ var b=el("span"); b.appendChild(document.createTextNode("Następna: ")); b.appendChild(el("b",null,m.nextUpdate)); st.appendChild(b); }
+      var c=el("span"); c.appendChild(document.createTextNode("Źródło kursu: ")); c.appendChild(el("b",null,state.liveNote||"dane zapisane w aplikacji")); st.appendChild(c);
+    }
+  }
+
+  // ---------- forecast ----------
+  function rng(seed){ var t=seed>>>0; return function(){ t+=0x6D2B79F5; var r=Math.imul(t^t>>>15,1|t); r^=r+Math.imul(r^r>>>7,61|r); return ((r^r>>>14)>>>0)/4294967296; }; }
+  function startPrice(){
+    var d=lastDay(), m=state.meta;
+    if(state.start==="pre" && m && typeof m.premarket==="number") return m.premarket;
+    return d ? d.close : (m && m.last) || null;
+  }
+  function simulate(){
+    var S0 = startPrice(); if(!S0) return null;
+    var score = state.cats.reduce(function(a,c){ return a + (c.on ? Number(c.effect)||0 : 0); },0);
+    var mu = score*0.003, sig = state.vol/100, df=4, scale=Math.sqrt((df-2)/df);
+    var R = rng(20261202), N=5000, steps=5, paths=[];
+    var gauss=function(){ var u=1-R(), v=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+    var cols=[]; for(var k=0;k<=steps;k++) cols.push(new Float64Array(N));
+    for(var i=0;i<N;i++){
+      var S=S0; cols[0][i]=S;
+      for(var t=1;t<=steps;t++){
+        var chi=0; for(var j=0;j<df;j++){ var g=gauss(); chi+=g*g; }
+        var z=gauss()/Math.sqrt(chi/df)*scale;
+        S = S*Math.exp(mu - sig*sig/2 + sig*z);
+        cols[t][i]=S;
+      }
+    }
+    var q=function(arr,p){ var a=Array.prototype.slice.call(arr).sort(function(x,y){return x-y;}); return a[Math.min(a.length-1,Math.floor(p*a.length))]; };
+    var bands=cols.map(function(c){ return {p5:q(c,.05),p25:q(c,.25),p50:q(c,.5),p75:q(c,.75),p95:q(c,.95)}; });
+    var last=cols[steps], up=0, gt100=0, lt80=0;
+    for(var i2=0;i2<N;i2++){ if(last[i2]>S0) up++; if(last[i2]>=100) gt100++; if(last[i2]<80) lt80++; }
+    return {S0:S0, score:score, bands:bands, pUp:up/N, p100:gt100/N, p80:lt80/N};
+  }
+  function renderFan(){
+    var box=$("fan"); box.textContent="";
+    var r=simulate(); var stats=$("fcStats"); stats.textContent="";
+    if(!r){ box.appendChild(el("div","empty","Prognoza pojawi się, gdy baza zwróci ostatnie notowanie.")); return; }
+    var W=620,H=300,L=52,Rm=64,T=14,B=30;
+    var lo=Math.min.apply(null,r.bands.map(function(b){return b.p5;})), hi=Math.max.apply(null,r.bands.map(function(b){return b.p95;}));
+    var pad=(hi-lo)*.08; lo=Math.floor((lo-pad)/5)*5; hi=Math.ceil((hi+pad)/5)*5;
+    var x=function(i){ return L + i*(W-L-Rm)/5; }, y=function(v){ return T + (hi-v)*(H-T-B)/(hi-lo); };
+    var svg=s("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Wachlarz prognozy ceny na 5 sesji"});
+    var step = (hi-lo)>60?20:(hi-lo)>30?10:5;
+    for(var g=Math.ceil(lo/step)*step; g<=hi; g+=step){
+      svg.appendChild(s("line",{x1:L,x2:W-Rm,y1:y(g),y2:y(g),stroke:"var(--line)","stroke-width":1}));
+      var t=s("text",{x:L-8,y:y(g)+4,"text-anchor":"end"}); t.textContent=fmt(g,0); svg.appendChild(t);
+    }
+    var area=function(a,b){ var d="M"+r.bands.map(function(bb,i){return x(i)+","+y(bb[a]);}).join(" L"); for(var i=r.bands.length-1;i>=0;i--) d+=" L"+x(i)+","+y(r.bands[i][b]); return d+"Z"; };
+    svg.appendChild(s("path",{d:area("p95","p5"),fill:"var(--band1)",stroke:"none"}));
+    svg.appendChild(s("path",{d:area("p75","p25"),fill:"var(--band2)",stroke:"none"}));
+    svg.appendChild(s("line",{x1:L,x2:W-Rm,y1:y(r.S0),y2:y(r.S0),stroke:"var(--muted)","stroke-dasharray":"3 4","stroke-width":1}));
+    svg.appendChild(s("path",{d:"M"+r.bands.map(function(b,i){return x(i)+","+y(b.p50);}).join(" L"),fill:"none",stroke:"var(--accent)","stroke-width":2.5}));
+    svg.appendChild(s("circle",{cx:x(0),cy:y(r.S0),r:4,fill:"var(--accent)"}));
+    var lb=["start","1","2","3","4","5"];
+    for(var i=0;i<=5;i++){ var tx=s("text",{x:x(i),y:H-10,"text-anchor":"middle"}); tx.textContent=i===0?"start":("sesja "+i); svg.appendChild(tx); }
+    var e=r.bands[5];
+    [["p95",e.p95],["p50",e.p50],["p5",e.p5]].forEach(function(p){ var tt=s("text",{x:W-Rm+8,y:y(p[1])+4}); tt.textContent=fmt(p[1],1); tt.setAttribute("style","fill:var(--ink)"); svg.appendChild(tt); });
+    box.appendChild(svg);
+    var add=function(k,v,cls){ var d=el("div","stat"); d.appendChild(el("span","k",k)); var vv=el("span","v",v); if(cls) vv.style.color="var(--"+cls+")"; d.appendChild(vv); stats.appendChild(d); };
+    add("Mediana po 5 sesjach", fmt(e.p50)+" USD");
+    add("Typowy zakres (50%)", fmt(e.p25,0)+"–"+fmt(e.p75,0)+" USD");
+    add("Szansa na wzrost", fmt(r.pUp*100,0)+"%", r.pUp>=.5?"up":"down");
+    add("Szansa ≥ 100 USD / < 80 USD", fmt(r.p100*100,0)+"% / "+fmt(r.p80*100,0)+"%");
+  }
+  function renderCats(){
+    var box=$("cats"); box.textContent="";
+    if(!state.cats.length){ box.appendChild(el("div","empty","Brak czynników w bazie.")); return; }
+    state.cats.forEach(function(c,idx){
+      var row=el("div","cat");
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.id="cat-"+idx; cb.checked=!!c.on;
+      cb.addEventListener("change",function(){ c.on=cb.checked; renderFan(); });
+      var lab=document.createElement("label"); lab.htmlFor=cb.id; lab.style.display="grid"; lab.style.gap="2px";
+      var t=el("span","lab",c.label); lab.appendChild(t);
+      if(c.date){ var dd=el("span","tag",c.date); dd.style.justifySelf="start"; lab.appendChild(dd); }
+      if(c.note) lab.appendChild(el("span","note",c.note));
+      var sel=document.createElement("select"); sel.id="eff-"+idx; sel.setAttribute("aria-label","Siła czynnika: "+c.label);
+      [-2,-1.5,-1,-0.5,0,0.5,1,1.5,2].forEach(function(v){ var o=document.createElement("option"); o.value=v; o.textContent=(v>0?"+":"")+String(v).replace(".",","); if(Number(c.effect)===v) o.selected=true; sel.appendChild(o); });
+      sel.addEventListener("change",function(){ c.effect=Number(sel.value); renderFan(); });
+      row.appendChild(cb); row.appendChild(lab); row.appendChild(sel); box.appendChild(row);
+    });
+  }
+  function loadCatsFromMeta(){
+    var m=state.meta||{};
+    state.cats = (Array.isArray(m.catalysts)?m.catalysts:[]).map(function(c){ return {label:String(c.label||""), note:c.note?String(c.note):"", date:c.date?String(c.date):"", effect:Number(c.effect)||0, on:c.on!==false}; });
+    if(typeof m.dailyVol==="number"){ state.vol=m.dailyVol; $("vol").value=m.dailyVol; $("volOut").textContent=fmt(m.dailyVol,1)+"%"; }
+  }
+
+  // ---------- history chart ----------
+  function renderHist(){
+    var box=$("hist"); box.textContent="";
+    var rows=src().filter(function(d){ return typeof d.close==="number"; });
+    if(state.range==="recent"){ var cut=new Date(Date.parse(rows.length?rows[rows.length-1].date:"2026-12-01")-45*864e5); rows=rows.filter(function(d){ return Date.parse(d.date)>=cut; }); }
+    if(rows.length<2){ box.appendChild(el("div","empty","Za mało sesji w bazie, żeby narysować wykres.")); return; }
+    var W=900,H=300,L=52,R=24,T=16,B=30;
+    var t0=Date.parse(rows[0].date), t1=Date.parse(rows[rows.length-1].date);
+    var vals=rows.map(function(d){return d.close;}); if(state.range==="all"){ vals.push(250,294.3); }
+    var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals); var pad=(hi-lo)*.1; lo=Math.max(0,Math.floor((lo-pad)/10)*10); hi=Math.ceil((hi+pad)/10)*10;
+    var x=function(d){ return L+(Date.parse(d)-t0)/(t1-t0||1)*(W-L-R); }, y=function(v){ return T+(hi-v)*(H-T-B)/(hi-lo); };
+    var svg=s("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Kurs zamknięcia SanDisk"});
+    var step=(hi-lo)>150?50:(hi-lo)>60?20:10;
+    for(var g=Math.ceil(lo/step)*step; g<=hi; g+=step){ svg.appendChild(s("line",{x1:L,x2:W-R,y1:y(g),y2:y(g),stroke:"var(--line)"})); var t=s("text",{x:L-8,y:y(g)+4,"text-anchor":"end"}); t.textContent=fmt(g,0); svg.appendChild(t); }
+    if(state.range==="all"){
+      [[250,"2000 USD sprzed splitu = 250"],[294.3,"rekord 294,30"]].forEach(function(r){ svg.appendChild(s("line",{x1:L,x2:W-R,y1:y(r[0]),y2:y(r[0]),stroke:"var(--warn)","stroke-dasharray":"5 4"})); var tt=s("text",{x:W-R-4,y:y(r[0])-6,"text-anchor":"end"}); tt.textContent=r[1]; tt.setAttribute("style","fill:var(--warn)"); svg.appendChild(tt); });
+    }
+    var dPath="M"+rows.map(function(d){return x(d.date)+","+y(d.close);}).join(" L");
+    svg.appendChild(s("path",{d:dPath+" L"+x(rows[rows.length-1].date)+","+(H-B)+" L"+x(rows[0].date)+","+(H-B)+"Z",fill:"var(--band1)"}));
+    svg.appendChild(s("path",{d:dPath,fill:"none",stroke:"var(--accent)","stroke-width":2}));
+    rows.forEach(function(d){
+      var c=typeof d.changePct==="number"?(d.changePct>0?"var(--up)":d.changePct<0?"var(--down)":"var(--accent)"):"var(--accent)";
+      var dot=s("circle",{cx:x(d.date),cy:y(d.close),r:4,fill:c,stroke:"var(--panel)","stroke-width":1.5});
+      var ti=s("title",{}); ti.textContent=dateFmt(d.date)+": "+fmt(d.close)+" USD"+(typeof d.changePct==="number"?" ("+pct(d.changePct)+")":""); dot.appendChild(ti); svg.appendChild(dot);
+    });
+    var split=Date.parse("2026-11-20"); if(split>t0 && split<t1){ var sx=x("2026-11-20"); svg.appendChild(s("line",{x1:sx,x2:sx,y1:T,y2:H-B,stroke:"var(--muted)","stroke-dasharray":"2 4"})); var st=s("text",{x:sx+4,y:T+10}); st.textContent="split 8:1"; svg.appendChild(st); }
+    [rows[0],rows[rows.length-1]].forEach(function(d,i){ var tt=s("text",{x:x(d.date),y:H-10,"text-anchor":i?"end":"start"}); tt.textContent=dateFmt(d.date); svg.appendChild(tt); });
+    box.appendChild(svg);
+  }
+
+  // ---------- timeline ----------
+  function renderTl(){
+    var box=$("tl"); box.textContent="";
+    if(!state.days.length){ box.appendChild(el("div","empty","Brak zapisanych sesji. Pierwsza pojawi się po najbliższym zamknięciu giełdy w USA.")); return; }
+    state.days.slice().reverse().forEach(function(d){
+      var r=el("div","ev");
+      r.appendChild(el("div","d",dateFmt(d.date)));
+      var c=el("div","c");
+      if(typeof d.close==="number") c.appendChild(el("span","num",fmt(d.close)+" USD"));
+      if(typeof d.changePct==="number") c.appendChild(el("span","pill "+(d.changePct>0?"up":d.changePct<0?"down":"flat"),pct(d.changePct)));
+      r.appendChild(c);
+      var w=el("div","why");
+      if(d.headline) w.appendChild(el("h3",null,d.headline));
+      if(d.why) w.appendChild(el("p",null,d.why));
+      if(d.note) w.appendChild(el("p","muted",d.note));
+      if(Array.isArray(d.sources) && d.sources.length){ var sr=el("div","src"); d.sources.forEach(function(so){ var u=safeUrl(so&&so.url); if(!u) return; var a=el("a",null,so.title||"źródło"); a.href=u; a.target="_blank"; a.rel="noopener"; sr.appendChild(a); }); w.appendChild(sr); }
+      r.appendChild(w); box.appendChild(r);
+    });
+  }
+
+  // ---------- 2000 matrix ----------
+  function renderMatrix(){
+    var eps=[14,20,28,34], pe=[4,6,9,12], tb=$("matrix"); tb.textContent="";
+    var thead=el("thead"), hr=el("tr"); hr.appendChild(el("th",null,"Zysk na akcję (rocznie) ↓ / mnożnik C/Z →")); pe.forEach(function(p){ hr.appendChild(el("th",null,p+"×")); }); thead.appendChild(hr); tb.appendChild(thead);
+    var tbody=el("tbody"), notes={14:"zyski spadają o połowę",20:"umiarkowane schłodzenie",28:"obecne tempo",34:"dalszy wzrost"};
+    eps.forEach(function(e){ var tr=el("tr"); var th=el("th",null,fmt(e,0)+" USD · "+notes[e]); th.style.textAlign="left"; tr.appendChild(th);
+      pe.forEach(function(p){ var v=e*p; var td=el("td",v>=250?"hit":v>=200?"near":null,fmt(v,0)); tr.appendChild(td); }); tbody.appendChild(tr); });
+    tb.appendChild(tbody);
+  }
+  $("pre").addEventListener("input",function(){ var v=parseFloat(this.value); $("preOut").textContent = isNaN(v)?"":"= "+fmt(v/8)+" USD po splicie"; });
+
+  // ---------- controls ----------
+  $("vol").addEventListener("input",function(){ state.vol=Number(this.value); $("volOut").textContent=fmt(state.vol,1)+"%"; renderFan(); });
+  function seg(a,b,key,val,fn){ $(a).addEventListener("click",function(){ state[key]=val[0]; $(a).setAttribute("aria-pressed","true"); $(b).setAttribute("aria-pressed","false"); fn(); }); $(b).addEventListener("click",function(){ state[key]=val[1]; $(b).setAttribute("aria-pressed","true"); $(a).setAttribute("aria-pressed","false"); fn(); }); }
+  seg("startClose","startPre","start",["close","pre"],renderFan);
+  seg("rRecent","rAll","range",["recent","all"],renderHist);
+  $("reset").addEventListener("click",function(){ loadCatsFromMeta(); renderCats(); renderFan(); });
+
+  function renderAll(){ renderHeader(); renderFan(); renderHist(); renderTl(); }
+  renderMatrix();
+
+  // ---------- data (Android: snapshot + live quotes through the native bridge) ----------
+  var SNAP = JSON.parse(document.getElementById("snapshot").textContent);
+  state.days = SNAP.days.slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  state.meta = SNAP.meta; loadCatsFromMeta(); renderCats(); renderAll();
+  var volTouched=false; $("vol").addEventListener("input",function(){ volTouched=true; });
+  var pending={}, seq=0;
+  window.__nativeResolve=function(id,ok,text){ var p=pending[id]; if(!p) return; delete pending[id]; ok?p.res(text):p.rej(new Error(text)); };
+  function nativeGet(url){ return new Promise(function(res,rej){ if(!window.AndroidBridge||!window.AndroidBridge.fetchText){ rej(new Error("brak mostka")); return; } var id="r"+(++seq); pending[id]={res:res,rej:rej}; window.AndroidBridge.fetchText(id,url); }); }
+  function iso(ts){ var d=new Date(ts*1000); return d.toISOString().slice(0,10); }
+  async function loadLive(){
+    try{
+      var txt=await nativeGet("https://query1.finance.yahoo.com/v8/finance/chart/SNDK?range=1y&interval=1d");
+      var r=JSON.parse(txt).chart.result[0], ts=r.timestamp||[], cl=(r.indicators.quote[0]||{}).close||[];
+      var ser=[]; for(var k=0;k<ts.length;k++){ if(typeof cl[k]==="number") ser.push({date:iso(ts[k]),close:Math.round(cl[k]*100)/100}); }
+      for(var k2=1;k2<ser.length;k2++){ ser[k2].changePct=Math.round((ser[k2].close/ser[k2-1].close-1)*10000)/100; }
+      var mp=r.meta&&r.meta.regularMarketPrice; if(typeof mp==="number" && ser.length){ var last=ser[ser.length-1]; if(last.date===iso(r.meta.regularMarketTime||ts[ts.length-1])) { last.changePct = ser.length>1 ? Math.round((mp/ser[ser.length-2].close-1)*10000)/100 : last.changePct; last.close=Math.round(mp*100)/100; } }
+      if(ser.length<5) throw new Error("za mało danych");
+      state.series=ser;
+      if(!volTouched){ var rets=[]; for(var q=Math.max(1,ser.length-20);q<ser.length;q++) rets.push(Math.log(ser[q].close/ser[q-1].close)); var m=rets.reduce(function(a,b){return a+b;},0)/rets.length; var v=Math.sqrt(rets.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(rets.length-1))*100; v=Math.min(12,Math.max(2,Math.round(v*2)/2)); state.vol=v; $("vol").value=v; $("volOut").textContent=fmt(v,1)+"%"; }
+      state.meta=Object.assign({},state.meta); delete state.meta.premarket;
+      var now=new Date(); state.liveNote="Yahoo Finance, "+now.toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+    }catch(e){ state.liveNote="offline, dane zapisane w aplikacji"; }
+    renderAll();
+  }
+  $("refresh").addEventListener("click",loadLive);
+  loadLive();
+  setInterval(function(){ if(!document.hidden) loadLive(); },60000);
+})();
+</script>
+</body></html>

@@ -99,6 +99,13 @@ Klucz podpisu (`android/wallstreet.keystore`) leży w repozytorium, żeby aktual
 
 Nagłówki są tłumaczone na polski automatycznie. Jeśli ustawisz `ANTHROPIC_API_KEY`, tłumaczy Claude, który lepiej radzi sobie z żargonem giełdowym. Bez klucza tłumaczy darmowy Google Translate. Język zmienisz w `config.py` (`TRANSLATE_NEWS_TO`, np. `"de"`; pusty tekst wyłącza tłumaczenie). W aplikacji przełącznik PL/EN pokazuje oryginał.
 
+## Radar SanDisk (osobna aplikacja)
+
+Monitoring akcji SanDisk (SNDK): kurs z Yahoo Finance odświeżany co minutę, prognoza na 5 sesji (symulacja 5000 ścieżek ze zmiennością liczoną z ostatnich 20 sesji), historia wzrostów i spadków z wyjaśnieniami oraz analiza powrotu do 2000 USD sprzed splitu 8:1. To narzędzie edukacyjne, nie porada inwestycyjna.
+
+- **Android:** plik APK `https://github.com/fearmichu/gielda-bot/releases/download/apk/RadarSanDisk.apk`. Buduje go automat *Actions → Radar SanDisk (APK)*.
+- Strona jest wbudowana w aplikację (`android/app/src/sandisk/assets/index.html`), więc nie potrzebuje GitHub Pages. Wyjaśnienia wydarzeń i czynniki prognozy to stan analizy z dnia podanego w aplikacji. Żeby je odświeżyć, podmień ten plik.
+
 ## Dziennik treningów (osobna aplikacja)
 
 Adres: `https://fearmichu.github.io/gielda-bot/trening/`.
