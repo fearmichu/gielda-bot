@@ -1,12 +1,22 @@
 {
  "entries": [
   {
+   "date": "2026-12-03",
+   "next": "2026-12-04",
+   "prob": 0.5096,
+   "direction": "flat",
+   "close": 7405.98,
+   "actual": null,
+   "hit": null,
+   "demo": false
+  },
+  {
    "date": "2026-12-02",
    "next": "2026-12-03",
    "prob": 0.5342,
    "direction": "flat",
    "close": 7405.6,
-   "actual": null,
+   "actual": 0.064,
    "hit": null,
    "demo": false
   },
