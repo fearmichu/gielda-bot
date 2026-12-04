@@ -3,8 +3,8 @@
   {
    "date": "2026-12-03",
    "next": "2026-12-04",
-   "prob": 0.5096,
-   "direction": "flat",
+   "prob": 0.4462,
+   "direction": "down",
    "close": 7405.98,
    "actual": null,
    "hit": null,
