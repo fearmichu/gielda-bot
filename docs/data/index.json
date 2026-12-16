@@ -11,6 +11,16 @@
    "demo": false
   },
   {
+   "date": "2026-12-14",
+   "next": "2026-12-15",
+   "prob": 0.5512,
+   "direction": "up",
+   "close": 6984.58,
+   "actual": null,
+   "hit": null,
+   "demo": false
+  },
+  {
    "date": "2026-12-11",
    "next": "2026-12-14",
    "prob": 0.5796,
